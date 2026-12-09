@@ -11,6 +11,8 @@ const POR_PAGINA = 200;
 // segundo; ante un 429 se espera 10, 20 y 40 s, y ante un 500 se reintenta una vez.
 const INTERVALO_MS = 1000;
 const ESPERAS_429_MS = [10_000, 20_000, 40_000];
+const PAUSA_429_MS = 60_000;
+let listadoEnPausaHasta = 0;
 
 // Cada imagen del producto, clasificada por la API. "plano" es el dibujo de cotas: nunca es una
 // foto de producto.
@@ -68,7 +70,10 @@ function ritmo() {
   return turno;
 }
 
-async function pedir<T>(ruta: string): Promise<T | null> {
+// esperarEn429: false hace que un 429 falle al momento, sin las esperas de arriba. Lo usa el
+// listado: lo pide un render, que Next corta a los 50 s, y ante un fallo hay a qué volver (el
+// listado anterior o la copia de respaldo).
+async function pedir<T>(ruta: string, { esperarEn429 = true } = {}): Promise<T | null> {
   const clave = process.env.SEDIE_API_KEY?.trim();
   if (!clave) throw new Error("Falta SEDIE_API_KEY: hace falta para DATA_SOURCE=sedie-api.");
 
@@ -83,7 +88,7 @@ async function pedir<T>(ruta: string): Promise<T | null> {
     console.info(`[sedie-api] GET ${ruta} → ${respuesta.status}`);
     if (respuesta.ok) return (await respuesta.json()) as T;
     if (respuesta.status === 404) return null;
-    if (respuesta.status === 429 && intentos429 < ESPERAS_429_MS.length) {
+    if (respuesta.status === 429 && esperarEn429 && intentos429 < ESPERAS_429_MS.length) {
       await esperar(ESPERAS_429_MS[intentos429++]);
       continue;
     }
@@ -95,15 +100,34 @@ async function pedir<T>(ruta: string): Promise<T | null> {
   }
 }
 
-// Listado completo: con 405 productos y 200 por página son 3 solicitudes. Se revalida cada hora.
+// Listado completo: con 434 productos y 200 por página son 3 solicitudes.
+//
+// Va en la caché remota ("use cache: remote"; en Vercel, su Runtime Cache), compartida por todas
+// las instancias y rutas: así se pide a la API una vez por hora y no una vez por instancia, que es
+// lo que hace la caché en memoria de "use cache" en un entorno serverless. Pesa unos 0,7 MB, por
+// debajo de los 2 MB que admite una entrada.
+//
+// Pasada la hora, la siguiente lectura sirve el listado guardado y lo renueva en segundo plano.
+// Si esa renovación falla (un 429, por ejemplo), Next la descarta y sigue sirviendo el anterior:
+// por eso expire es de una semana, el tiempo que el sitio aguanta con la API caída.
+//
+// Un 429 falla al momento y deja el listado en pausa en este proceso durante PAUSA_429_MS: mientras
+// la API limita, cada lectura que intente renovar el listado no vuelve a pedirlo.
 export async function listarProductos(): Promise<ProductoApi[]> {
-  "use cache";
-  cacheLife("hours");
+  "use cache: remote";
+  cacheLife({ stale: 300, revalidate: 3600, expire: 604_800 });
+  if (Date.now() < listadoEnPausaHasta) {
+    throw new ErrorApi(429, "API de Sedie: listado en pausa tras un 429");
+  }
   const productos: ProductoApi[] = [];
   for (let pagina = 1, total = Infinity; productos.length < total; pagina++) {
     const respuesta = await pedir<{ total: number; productos: ProductoApi[] }>(
       `/productos?page=${pagina}&pageSize=${POR_PAGINA}`,
-    );
+      { esperarEn429: false },
+    ).catch((error: unknown) => {
+      if (error instanceof ErrorApi && error.status === 429) listadoEnPausaHasta = Date.now() + PAUSA_429_MS;
+      throw error;
+    });
     if (!respuesta || respuesta.productos.length === 0) break;
     total = respuesta.total;
     productos.push(...respuesta.productos);

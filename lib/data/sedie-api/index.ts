@@ -12,7 +12,7 @@ import { cacheLife } from "next/cache";
 import { jsonRepository } from "../json";
 import { loadCategories, loadProducts } from "../json/load";
 import type { Category, DataRepository, Product, ProductPage, ProductQuery } from "../types";
-import { detalleProducto, listarProductos } from "./cliente";
+import { detalleProducto, listarProductos, type ProductoApi } from "./cliente";
 import { aProducto, asignarSlugs, descripcionesGenericas, type Equivalencia } from "./mapeo";
 
 async function cargarEquivalencias(): Promise<Equivalencia[]> {
@@ -24,17 +24,42 @@ async function cargarEquivalencias(): Promise<Equivalencia[]> {
 
 type Entrada = { producto: Product; apiSlug: string | null; generica: boolean; wp: Product | null };
 
+// Último recurso si la API falla y la caché remota no tiene ningún listado guardado (recién
+// desplegado, por ejemplo): la copia que guarda pnpm sync:catalogo en el repositorio. Sin el
+// detalle (galería y documentos), para que se trate igual que el listado de la API.
+async function listadoDeRespaldo(): Promise<ProductoApi[]> {
+  const ruta = path.join(process.cwd(), "data", "api", "productos.json");
+  const productos = JSON.parse(await readFile(ruta, "utf8")) as (ProductoApi & Record<string, unknown>)[];
+  return productos.map(({ galeria: _g, documentos: _d, errorDetalle: _e, ...listado }) => listado);
+}
+
+// El listado de la API (caché remota) o, si falla sin nada guardado, el de respaldo. Con el de
+// respaldo, este catálogo solo se guarda unos minutos, para volver a intentar pronto.
+// Limitación conocida: Next da por fallido el render en el que una caché anidada lanza un error,
+// aunque aquí se atrape. La petición que se encuentra la API caída sin listado guardado da 500;
+// las siguientes de esa instancia, durante esos minutos, salen con el respaldo.
+async function listadoApi(): Promise<{ productos: ProductoApi[]; respaldo: boolean }> {
+  try {
+    return { productos: await listarProductos(), respaldo: false };
+  } catch (error) {
+    console.error("[sedie-api] sin listado de la API ni en caché; se sirve la copia de data/api/productos.json", error);
+    return { productos: await listadoDeRespaldo(), respaldo: true };
+  }
+}
+
 // El catálogo entero, en el orden del sitio actual: primero los productos que ya existían en
 // WordPress, en su orden, y detrás los nuevos de la API. Se recalcula cuando cambia el listado.
 async function catalogo(): Promise<Entrada[]> {
   "use cache";
-  cacheLife("hours");
-  const [api, wp, equivalencias, categorias] = await Promise.all([
-    listarProductos(),
+  const [{ productos: api, respaldo }, wp, equivalencias, categorias] = await Promise.all([
+    listadoApi(),
     loadProducts(),
     cargarEquivalencias(),
     loadCategories(),
   ]);
+  // Una sola llamada a cacheLife por invocación (regla de Next).
+  if (respaldo) cacheLife("minutes");
+  else cacheLife("hours");
 
   const enApi = new Set(api.map((p) => p.slug));
   // Solo cuentan las equivalencias cuyo producto sigue en la API.
