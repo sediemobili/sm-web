@@ -54,6 +54,10 @@ export type Acabado = {
 // tiene y se siguen sirviendo del JSON extraído ("sin origen en la API").
 export type ProductOrigen = "sedie-api" | "wordpress";
 
+// Datos de filtro que Sedie todavía no carga en su API. Cuando lleguen, el mapeo del repositorio
+// los llena y el panel de filtros (lib/filtros.ts) muestra su grupo solo, sin más cambios.
+export type DatoFiltrable = "material" | "color" | "disponibilidad" | "medidas";
+
 export type Product = {
   id: number;
   slug: string;
@@ -73,6 +77,11 @@ export type Product = {
   categories: string[];
   collections: string[];
   procedencia: string | null;
+  // "Silla ejecutiva", "Sofá de recepción"…, tal como lo clasifica la API; null si no viene de ella.
+  tipo: string | null;
+  // Línea comercial de la API ("Línea Quadri"…); null si no tiene.
+  linea: string | null;
+  filtrables?: Partial<Record<DatoFiltrable, string[]>>;
   tags: string[];
   specs: Spec[] | null;
   downloads: Download[] | null;

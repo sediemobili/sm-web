@@ -47,6 +47,9 @@ function normalizeProduct(product: Product): Product {
   return {
     ...product,
     acabados: [],
+    // WordPress no tiene tipo ni línea: los trae solo la API.
+    tipo: null,
+    linea: null,
     origen: "wordpress",
     images: withAlt(product.images, product.name, (src) => variantAlt.get(src) ?? product.name),
   };

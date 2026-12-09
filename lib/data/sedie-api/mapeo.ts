@@ -186,6 +186,8 @@ export function aProducto(producto: ProductoApi | ProductoDetalleApi, { slug, wp
     categories: categoria ? [categoria] : [],
     collections: wp?.collections ?? [],
     procedencia: wp?.procedencia ?? null,
+    tipo: producto.tipo,
+    linea: producto.linea ?? null,
     tags: wp?.tags ?? [],
     specs: producto.especificaciones?.length
       ? producto.especificaciones.map((e) => ({ label: e.etiqueta, value: e.valor }))

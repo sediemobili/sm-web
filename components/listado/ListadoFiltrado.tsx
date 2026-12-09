@@ -7,13 +7,12 @@ import { JsonLd } from "@/components/Seo/JsonLd";
 import {
   getCategories,
   getCollections,
-  getProcedencias,
   getProducts,
   getProductsByCategory,
   getProductsByCollection,
 } from "@/lib/data";
 import { buscarProductos, terminos } from "@/lib/buscar";
-import { aplicarFiltros, leerFiltros, opcionesDe, POR_PAGINA } from "@/lib/filtros";
+import { CLAVES_LISTA, construirUrl, filtrar, leerFiltros, POR_PAGINA, sinFiltros } from "@/lib/filtros";
 import { listaItems } from "@/lib/jsonld";
 import estilos from "./listado.module.css";
 
@@ -21,7 +20,7 @@ import estilos from "./listado.module.css";
 // entre 243 y 297px en escritorio.
 const TAMANO_REJILLA = "(max-width: 767px) 45vw, (max-width: 1023px) 400px, 300px";
 
-type Ambito =
+export type Ambito =
   | { tipo: "catalogo" }
   | { tipo: "busqueda"; q: string }
   | { tipo: "categoria"; slug: string }
@@ -59,21 +58,21 @@ export async function ListadoFiltrado({
   vacio?: React.ReactNode;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const filtros = leerFiltros(await searchParams);
-  const [delAmbito, categorias, colecciones, procedencias] = await Promise.all([
+  const pedidos = leerFiltros(await searchParams);
+  const [delAmbito, categorias, colecciones] = await Promise.all([
     productosDe(ambito),
     getCategories(),
     getCollections(),
-    getProcedencias(),
   ]);
 
-  const productos = aplicarFiltros(delAmbito, filtros, categorias).sort((a, b) =>
-    a.name.localeCompare(b.name, "es"),
-  );
-  const opciones = opcionesDe(
+  // El grupo "Categoría" solo donde se mezclan todas: catálogo y búsqueda.
+  const mezclaCategorias = ambito.tipo === "catalogo" || ambito.tipo === "busqueda";
+  const claves = CLAVES_LISTA.filter((clave) => clave !== "categoria" || mezclaCategorias);
+  const { productos, filtros, grupos, precio, activos } = filtrar(
     delAmbito,
-    { categorias, colecciones, procedencias },
-    ambito.tipo === "categoria" ? ambito.slug : undefined,
+    pedidos,
+    { categorias, colecciones },
+    claves,
   );
   const paginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
   const pagina = Math.min(filtros.pagina, paginas);
@@ -89,9 +88,42 @@ export async function ListadoFiltrado({
       <VistaListado nombre={nombre} total={productos.length} />
       <JsonLd datos={listaItems(nombre, visibles)} />
 
-      <Filtros base={base} filtros={filtros} opciones={opciones} />
+      {/* Sin ningún grupo que mostrar (ni precio), no hay panel: nunca un panel vacío. */}
+      {grupos.length > 0 || precio ? (
+        <Filtros base={base} filtros={filtros} grupos={grupos} precio={precio} total={productos.length} />
+      ) : null}
 
       <div className={estilos.resultado}>
+        {delAmbito.length > 0 ? (
+          <div className={estilos.barra}>
+            <p className={estilos.total}>
+              {productos.length} {productos.length === 1 ? "resultado" : "resultados"}
+            </p>
+            {activos.length > 0 ? (
+              <ul className={`sm-chips ${estilos.activos}`} aria-label="Filtros activos">
+                {activos.map((activo) => (
+                  <li key={activo.etiqueta}>
+                    <Link
+                      href={construirUrl(base, activo.filtros)}
+                      scroll={false}
+                      className={`sm-chip ${estilos.activo}`}
+                      aria-label={`Quitar filtro: ${activo.etiqueta}`}
+                    >
+                      {activo.etiqueta}
+                      <span aria-hidden="true">×</span>
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href={construirUrl(base, sinFiltros())} scroll={false} className={estilos.limpiar}>
+                    Limpiar todo
+                  </Link>
+                </li>
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
+
         {visibles.length > 0 ? (
           <>
             <ul className={estilos.rejilla}>
@@ -111,7 +143,7 @@ export async function ListadoFiltrado({
           (vacio ?? (
             <div className="sm-vacio">
               <p>Ningún producto coincide con estos filtros.</p>
-              <Link href={base} className="sm-boton">
+              <Link href={construirUrl(base, sinFiltros())} className="sm-boton">
                 Limpiar filtros
               </Link>
             </div>

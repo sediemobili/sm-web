@@ -40,7 +40,7 @@ export default async function CategoriaPage({ params, searchParams }: PageProps<
       <JsonLd datos={migasLd([{ name: "Inicio", path: "/" }, ...categoria.breadcrumbs])} />
 
       {/* Banda de encabezado: se genera en el build. */}
-      <Banda prefijo="Categoría" nombre={categoria.name} />
+      <Banda nombre={categoria.name} total={(await getProductsByCategory(categoria.slug)).length} />
 
       <section className={estilos.listado} aria-label={`Productos de ${categoria.name}`}>
         {categoria.description ? (

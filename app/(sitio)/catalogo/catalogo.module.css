@@ -1,5 +1,5 @@
-/* Catálogo: título, panel de filtros a la izquierda y rejilla a la derecha,
-   con las medidas del original (docs/catalogo-original.md). */
+/* Catálogo: página y título, con las medidas del original (docs/catalogo-original.md).
+   El panel y la rejilla son los de components/listado. */
 
 .pagina {
   padding: 28px;
@@ -13,37 +13,8 @@
   color: var(--color-tinta);
 }
 
-.contenido {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--espacio-6);
-}
-
-.resultado {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-  gap: var(--espacio-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 @media (max-width: 767px) {
   .pagina {
     padding: var(--espacio-4);
-  }
-
-  .contenido {
-    flex-direction: column;
-    gap: var(--espacio-4);
-  }
-
-  .rejilla {
-    grid-template-columns: repeat(2, 1fr);
   }
 }

@@ -65,7 +65,8 @@ export async function Resultados({
       ) : null}
 
       <ListadoFiltrado
-        base={BASE}
+        // Con la consulta en la base, los filtros y la paginación no la pierden.
+        base={consulta ? `${BASE}?q=${encodeURIComponent(consulta)}` : BASE}
         nombre={consulta ? `Búsqueda: ${consulta}` : "Búsqueda"}
         ambito={{ tipo: "busqueda", q: consulta }}
         searchParams={searchParams}

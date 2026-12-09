@@ -12,6 +12,12 @@ type Props = {
   precio?: string | null;
 };
 
+// Italiano por su procedencia (WordPress) o porque la API lo clasifica como "Mobiliario italiano".
+function esItaliano(producto: Product) {
+  const tipo = producto.tipo?.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+  return producto.procedencia === "italiano" || tipo === "mobiliario italiano";
+}
+
 // Hueco de la tarjeta mientras carga la rejilla: mismas clases de zona y cuerpo, así mide igual.
 export function TarjetaProductoEsqueleto() {
   return (
@@ -35,6 +41,7 @@ export function TarjetaProducto({ producto, categoria, sizes, precio = null }: P
     <Link href={producto.path} className={estilos.tarjeta}>
       <span className={estilos.imagenZona}>
         {imagen ? <Image src={imagen.src} alt="" fill sizes={sizes} className={estilos.imagen} /> : null}
+        {esItaliano(producto) ? <span className={estilos.etiqueta}>Diseño italiano</span> : null}
       </span>
       <span className={estilos.cuerpo}>
         <span className={estilos.nombre}>{producto.name}</span>

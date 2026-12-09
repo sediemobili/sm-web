@@ -31,6 +31,8 @@ export type ProductoApi = {
   nombre: string;
   categoria: string;
   tipo: string | null;
+  // Línea comercial ("Línea Quadri"…); la mayoría no tiene.
+  linea: string | null;
   disponible: boolean;
   precio_base: number | null;
   precios_por_material: Record<string, number> | null;

@@ -86,6 +86,42 @@
   min-width: 0;
 }
 
+/* Barra sobre la rejilla: total de resultados, filtros activos y "Limpiar todo". */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-block-end: var(--espacio-4);
+}
+
+.total {
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-s);
+  color: var(--color-texto);
+}
+
+.activos {
+  align-items: center;
+}
+
+.activo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.limpiar {
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-s);
+  color: var(--color-acento);
+}
+
+.limpiar:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
 /* Filas de 5 tarjetas a 1440px, como el original. */
 .rejilla {
   display: grid;

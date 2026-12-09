@@ -41,7 +41,7 @@ export default async function ColeccionPage({ params, searchParams }: PageProps<
       />
 
       {/* Banda de encabezado: se genera en el build. */}
-      <Banda prefijo="Colección" nombre={coleccion.name} />
+      <Banda nombre={coleccion.name} total={(await getProductsByCollection(coleccion.slug)).length} />
 
       <section className={estilos.listado} aria-label={`Productos de ${coleccion.name}`}>
         {coleccion.description ? (

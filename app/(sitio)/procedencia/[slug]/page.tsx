@@ -40,7 +40,7 @@ export default async function ProcedenciaPage({ params, searchParams }: PageProp
         ])}
       />
 
-      <Banda prefijo="Origen" nombre={procedencia.name} />
+      <Banda nombre={procedencia.name} total={(await getProducts({ procedencia: procedencia.slug })).items.length} />
 
       <section className={estilos.listado} aria-label={`Productos de procedencia ${procedencia.name}`}>
         <Suspense fallback={<EsqueletoRejilla />}>

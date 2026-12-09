@@ -1,11 +1,13 @@
-/* Panel "Filtros Inteligentes" del original: caja crema de 314px con relleno 22px. */
+/* Panel "Filtrar" de los listados de producto. En escritorio, columna crema de 314px con relleno
+   de 22px (medidas del panel original); en celular, hoja que sube desde abajo. */
 
 .lateral {
   flex: 0 0 auto;
   width: 314px;
 }
 
-.botonFiltros {
+/* Solo en celular: abre la hoja. */
+.botonFiltrar {
   display: none;
   width: 100%;
   padding: var(--espacio-2) var(--espacio-4);
@@ -18,6 +20,20 @@
   cursor: pointer;
 }
 
+/* En escritorio el <dialog> no se abre nunca: se muestra cerrado, en su sitio, como columna. */
+.hoja {
+  position: static;
+  display: block;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
 .panel {
   display: flex;
   flex-direction: column;
@@ -25,6 +41,13 @@
   padding: 22px;
   border-radius: var(--radio-s);
   background-color: var(--color-fondo-suave);
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
 }
 
 .titulo {
@@ -35,66 +58,137 @@
   color: var(--color-tinta);
 }
 
+/* La x y el pie solo hacen falta en la hoja del celular. */
+.cerrar,
+.pie {
+  display: none;
+}
+
+.cerrar {
+  width: var(--espacio-6);
+  height: var(--espacio-6);
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-tinta);
+  border-radius: var(--radio-pill);
+  background: none;
+  font-size: var(--texto-xl);
+  line-height: 1;
+  color: var(--color-tinta);
+  cursor: pointer;
+}
+
+/* Grupos plegables ------------------------------------------------------------- */
+
 .grupo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2);
+  border-block-start: 1px solid var(--color-texto-suave);
+  padding-block-start: var(--espacio-3);
 }
 
 .grupoTitulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-family: var(--fuente-titulo);
   font-size: var(--texto-nav);
-  font-weight: var(--peso-regular);
+  font-weight: var(--peso-medio);
   color: var(--color-tinta);
+  cursor: pointer;
+  list-style: none;
+}
+
+.grupoTitulo::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron: apunta abajo plegado y arriba desplegado. */
+.grupoTitulo::after {
+  content: "";
+  width: var(--espacio-2);
+  height: var(--espacio-2);
+  border-block-end: 1.5px solid currentColor;
+  border-inline-end: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--transicion);
+}
+
+.grupo[open] > .grupoTitulo::after {
+  transform: rotate(-135deg);
 }
 
 .opciones {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--espacio-1);
-  margin: 0;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  margin: var(--espacio-3) 0 0;
   padding: 0;
   list-style: none;
 }
 
-/* Fichas de 11px, como las del original. */
 .opcion {
-  display: inline-block;
-  padding: 6px 12px;
-  border: 1px solid transparent;
-  border-radius: var(--radio-pill);
-  background-color: var(--color-fondo);
-  font-family: var(--fuente-texto);
-  font-size: 11px;
-  color: var(--color-tinta);
-  text-decoration: none;
-  transition:
-    background-color var(--transicion),
-    color var(--transicion);
-}
-
-.opcion:hover {
-  border-color: var(--color-tinta);
-}
-
-.opcion[data-activa="true"] {
-  background-color: var(--color-tinta);
-  color: var(--color-fondo);
-}
-
-.opcion:focus-visible,
-.pagina:focus-visible,
-.limpiar:focus-visible,
-.botonFiltros:focus-visible {
-  outline: 2px solid var(--color-acento);
-  outline-offset: 2px;
-}
-
-.limpiar {
-  align-self: flex-start;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-2);
   font-family: var(--fuente-texto);
   font-size: var(--texto-s);
-  color: var(--color-acento);
+  line-height: var(--interlineado-base);
+  color: var(--color-tinta);
+  cursor: pointer;
+}
+
+.casilla {
+  flex: 0 0 auto;
+  width: var(--tamano-icono);
+  height: var(--tamano-icono);
+  margin: 0;
+  accent-color: var(--color-tinta);
+  cursor: pointer;
+}
+
+.cantidad {
+  color: var(--color-texto-suave);
+}
+
+/* Rango de precio --------------------------------------------------------------- */
+
+.rango {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espacio-2);
+  margin-block-start: var(--espacio-3);
+}
+
+.campoRango {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-xs);
+  color: var(--color-texto);
+}
+
+.campo {
+  width: 100%;
+  padding: var(--espacio-1) var(--espacio-2);
+  border: 1px solid var(--color-texto-suave);
+  border-radius: var(--radio-campo);
+  background-color: var(--color-fondo);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-s);
+  color: var(--color-tinta);
+}
+
+.grupoTitulo:focus-visible,
+.casilla:focus-visible,
+.campo:focus-visible,
+.cerrar:focus-visible,
+.pagina:focus-visible,
+.botonFiltrar:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
 }
 
 /* Esqueleto de la rejilla mientras llega la parte dinámica ------------------- */
@@ -143,17 +237,57 @@
   color: var(--color-fondo);
 }
 
+/* Celular: botón "Filtrar" y hoja que sube desde abajo ----------------------- */
+
 @media (max-width: 767px) {
   .lateral {
     width: 100%;
   }
 
-  .botonFiltros {
+  .botonFiltrar {
     display: block;
-    margin-block-end: var(--espacio-3);
   }
 
-  .contenedor[data-open="false"] {
+  .hoja {
     display: none;
+  }
+
+  .hoja[open] {
+    position: fixed;
+    inset: auto 0 0;
+    display: block;
+    width: 100%;
+    max-height: 85dvh;
+    overflow-y: auto;
+    border-radius: var(--radio-l) var(--radio-l) 0 0;
+    background-color: var(--color-fondo-suave);
+    box-shadow: var(--sombra-modal);
+  }
+
+  .hoja::backdrop {
+    background-color: var(--color-velo);
+  }
+
+  .hoja .panel {
+    border-radius: 0;
+    padding-block-end: 0;
+  }
+
+  .cerrar {
+    display: flex;
+  }
+
+  /* El pie queda pegado al borde inferior mientras se desplaza la lista de opciones. */
+  .pie {
+    position: sticky;
+    bottom: 0;
+    display: block;
+    margin-inline: -22px;
+    padding: var(--espacio-3) 22px;
+    background-color: var(--color-fondo-suave);
+  }
+
+  .ver {
+    width: 100%;
   }
 }

@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { EsqueletoRejilla } from "@/components/filtros/EsqueletoRejilla";
+import { ListadoFiltrado } from "@/components/listado/ListadoFiltrado";
 import { JsonLd } from "@/components/Seo/JsonLd";
 import { migas as migasLd } from "@/lib/jsonld";
 import { metadataDe } from "@/lib/seo";
 import estilos from "./catalogo.module.css";
-import { Listado } from "./Listado";
 
 const BASE = "/catalogo/";
 
@@ -30,7 +30,7 @@ export default function CatalogoPage({ searchParams }: PageProps<"/catalogo">) {
       <h1 className={estilos.titulo}>Catálogo</h1>
 
       <Suspense fallback={<EsqueletoRejilla />}>
-        <Listado searchParams={searchParams} />
+        <ListadoFiltrado base={BASE} nombre="Catálogo" ambito={{ tipo: "catalogo" }} searchParams={searchParams} />
       </Suspense>
     </main>
   );
