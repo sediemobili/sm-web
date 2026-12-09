@@ -13,6 +13,7 @@ const INTERVALO_MS = 1000;
 const ESPERAS_429_MS = [10_000, 20_000, 40_000];
 const PAUSA_429_MS = 60_000;
 let listadoEnPausaHasta = 0;
+let detalleEnPausaHasta = 0;
 
 // Cada imagen del producto, clasificada por la API. "plano" es el dibujo de cotas: nunca es una
 // foto de producto.
@@ -70,9 +71,9 @@ function ritmo() {
   return turno;
 }
 
-// esperarEn429: false hace que un 429 falle al momento, sin las esperas de arriba. Lo usa el
-// listado: lo pide un render, que Next corta a los 50 s, y ante un fallo hay a qué volver (el
-// listado anterior o la copia de respaldo).
+// esperarEn429: false hace que un 429 falle al momento, sin las esperas de arriba. Lo usan el
+// listado y el detalle: los pide un render, que Next corta a los 50 s, y ante un fallo hay a qué
+// volver (lo que haya en caché o, para el listado, la copia de respaldo).
 async function pedir<T>(ruta: string, { esperarEn429 = true } = {}): Promise<T | null> {
   const clave = process.env.SEDIE_API_KEY?.trim();
   if (!clave) throw new Error("Falta SEDIE_API_KEY: hace falta para DATA_SOURCE=sedie-api.");
@@ -136,9 +137,25 @@ export async function listarProductos(): Promise<ProductoApi[]> {
 }
 
 // Detalle de un producto, con galería y documentos. Se revalida cada 24 horas; null si no existe.
+//
+// Como el listado, va en la caché remota, compartida por todas las instancias: cada ficha se pide
+// a la API una vez al día y no una vez por instancia. Una ficha pesa como mucho unos 6,5 KB, muy
+// por debajo de los 2 MB por entrada. Si la renovación falla, Next sigue sirviendo la anterior.
+//
+// Un 429 falla al momento, sin esperas, y deja el detalle en pausa en este proceso durante
+// PAUSA_429_MS: un render no puede esperar 70 s, Next lo corta a los 50.
 export async function detalleProducto(slug: string): Promise<ProductoDetalleApi | null> {
-  "use cache";
+  "use cache: remote";
   cacheLife("days");
-  const respuesta = await pedir<{ producto: ProductoDetalleApi }>(`/productos/lookup?slug=${encodeURIComponent(slug)}`);
+  if (Date.now() < detalleEnPausaHasta) {
+    throw new ErrorApi(429, "API de Sedie: detalle en pausa tras un 429");
+  }
+  const respuesta = await pedir<{ producto: ProductoDetalleApi }>(
+    `/productos/lookup?slug=${encodeURIComponent(slug)}`,
+    { esperarEn429: false },
+  ).catch((error: unknown) => {
+    if (error instanceof ErrorApi && error.status === 429) detalleEnPausaHasta = Date.now() + PAUSA_429_MS;
+    throw error;
+  });
   return respuesta?.producto ?? null;
 }
