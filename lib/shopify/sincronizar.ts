@@ -22,6 +22,8 @@ import { aProducto, fotosApi } from "@/lib/data/sedie-api/mapeo";
 import { graphql } from "./admin";
 
 const NAMESPACE = "sedie";
+// Tipo del metafield sedie.id: el único que admite Shopify para identificadores propios (customId).
+const TIPO_ID = "id";
 // Tiempo de trabajo por ejecución: deja margen hasta los 300 s de la función.
 const PRESUPUESTO_MS = 240_000;
 // Si una ejecución se corta sin liberar el candado, caduca solo pasado este tiempo.
@@ -98,12 +100,32 @@ async function metafieldsSet(metafields: MetafieldSet[]) {
   }
 }
 
-// productByIdentifier con customId necesita una definición del metafield con valores únicos.
+// productSet y productByIdentifier con customId exigen que la definición del metafield sea de
+// tipo "id" (valores únicos por defecto). Si existe con otro tipo, se borra y se crea de nuevo.
+// Se borra sin sus valores (deleteAllAssociatedMetafields: false): al crear la nueva definición,
+// Shopify valida los metafields que ya existan y convierte a "id" los válidos, así que ningún
+// producto pierde su amarre.
 async function asegurarDefinicionId() {
-  const existente = await graphql<{ metafieldDefinitions: { nodes: { id: string }[] } }>(
-    `query { metafieldDefinitions(ownerType: PRODUCT, namespace: "${NAMESPACE}", key: "id", first: 1) { nodes { id } } }`,
+  const existente = await graphql<{ metafieldDefinitions: { nodes: { id: string; type: { name: string } }[] } }>(
+    `query { metafieldDefinitions(ownerType: PRODUCT, namespace: "${NAMESPACE}", key: "id", first: 1) { nodes { id type { name } } } }`,
   );
-  if (existente.metafieldDefinitions.nodes.length) return;
+  const definicion = existente.metafieldDefinitions.nodes[0];
+  if (definicion?.type.name === TIPO_ID) return;
+  if (definicion) {
+    const borrado = await graphql<{ metafieldDefinitionDelete: { deletedDefinitionId: string | null; userErrors: { message: string }[] } }>(
+      `mutation($identificador: MetafieldDefinitionIdentifierInput!) {
+        metafieldDefinitionDelete(identifier: $identificador, deleteAllAssociatedMetafields: false) {
+          deletedDefinitionId
+          userErrors { field message }
+        }
+      }`,
+      { identificador: { ownerType: "PRODUCT", namespace: NAMESPACE, key: "id" } },
+    );
+    if (!borrado.metafieldDefinitionDelete.deletedDefinitionId) {
+      throw new Error(`metafieldDefinitionDelete: ${JSON.stringify(borrado.metafieldDefinitionDelete.userErrors)}`);
+    }
+    console.info(`[shopify] definición sedie.id de tipo "${definicion.type.name}" borrada para crearla como "${TIPO_ID}"`);
+  }
   const datos = await graphql<{
     metafieldDefinitionCreate: { createdDefinition: { id: string } | null; userErrors: { message: string }[] };
   }>(
@@ -116,7 +138,7 @@ async function asegurarDefinicionId() {
         description: "Slug del producto en la API de Sedie. Lo escribe la sincronización: no editar.",
         namespace: NAMESPACE,
         key: "id",
-        type: "single_line_text_field",
+        type: TIPO_ID,
         ownerType: "PRODUCT",
         capabilities: { uniqueValues: { enabled: true } },
       },
@@ -125,7 +147,7 @@ async function asegurarDefinicionId() {
   if (!datos.metafieldDefinitionCreate.createdDefinition) {
     throw new Error(`metafieldDefinitionCreate: ${JSON.stringify(datos.metafieldDefinitionCreate.userErrors)}`);
   }
-  console.info("[shopify] definición del metafield sedie.id creada (valores únicos)");
+  console.info(`[shopify] definición del metafield sedie.id creada, de tipo "${TIPO_ID}" (valores únicos)`);
 }
 
 // Un producto --------------------------------------------------------------------------------
@@ -206,7 +228,7 @@ async function sincronizarProducto(
   const archivos = fotos.map((src) => ({ originalSource: src, contentType: "IMAGE", alt: producto.nombre }));
   const imagenesCambiaron = existente?.imagenes?.value !== huellaImagenes;
   const propios = [
-    { namespace: NAMESPACE, key: "id", type: "single_line_text_field", value: producto.slug },
+    { namespace: NAMESPACE, key: "id", type: TIPO_ID, value: producto.slug },
     { namespace: NAMESPACE, key: "huella", type: "single_line_text_field", value: huella },
     { namespace: NAMESPACE, key: "imagenes", type: "single_line_text_field", value: huellaImagenes },
   ];
