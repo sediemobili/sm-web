@@ -151,6 +151,15 @@ async function getProductBySlug(slug: string): Promise<Product | null> {
   });
 }
 
+// Slug de la API → slug con que el sitio publica el producto (/product/[slug]/). Lo usa la
+// sincronización con Shopify para que el handle sea el mismo. Sale del catálogo en caché.
+export async function slugsDelSitio(): Promise<Map<string, string>> {
+  const entradas = await catalogo();
+  return new Map(
+    entradas.filter((entrada) => entrada.apiSlug).map((entrada) => [entrada.apiSlug!, entrada.producto.slug]),
+  );
+}
+
 export const sedieApiRepository: DataRepository = {
   ...jsonRepository,
   getProducts,

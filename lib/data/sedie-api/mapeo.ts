@@ -130,7 +130,8 @@ function principalApi(producto: ProductoApi) {
   return src && !planosDe(producto).has(src) ? src : null;
 }
 
-function fotosApi(producto: ProductoApi, ficha: boolean) {
+// Exportada también para la sincronización con Shopify (lib/shopify), que sube las mismas fotos.
+export function fotosApi(producto: ProductoApi, ficha: boolean) {
   const imagenes = producto.imagenes ?? [];
   const planos = planosDe(producto);
   const principal = principalApi(producto);

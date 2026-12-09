@@ -42,6 +42,8 @@ export type ProductoApi = {
   // Llega en el listado y en el detalle.
   imagenes: ImagenApi[] | null;
   acabados: { id: string; label: string; description: string | null; imagen_url: string | null }[] | null;
+  // Última modificación del registro, imágenes incluidas (ISO). La usa la sincronización con Shopify.
+  actualizado: string;
 };
 
 export type ProductoDetalleApi = ProductoApi & {
@@ -131,6 +133,23 @@ export async function listarProductos(): Promise<ProductoApi[]> {
       if (error instanceof ErrorApi && error.status === 429) listadoEnPausaHasta = Date.now() + PAUSA_429_MS;
       throw error;
     });
+    if (!respuesta || respuesta.productos.length === 0) break;
+    total = respuesta.total;
+    productos.push(...respuesta.productos);
+  }
+  return productos;
+}
+
+// Listado sin caché para la sincronización con Shopify (lib/shopify): solo los productos
+// modificados desde una fecha ISO, o todos si es null. No pasa por la caché del sitio: cada
+// ejecución necesita los datos al momento. Va al mismo ritmo de una solicitud por segundo.
+export async function listarProductosModificados(desde: string | null): Promise<ProductoApi[]> {
+  const productos: ProductoApi[] = [];
+  const filtro = desde ? `&modificado_desde=${encodeURIComponent(desde)}` : "";
+  for (let pagina = 1, total = Infinity; productos.length < total; pagina++) {
+    const respuesta = await pedir<{ total: number; productos: ProductoApi[] }>(
+      `/productos?page=${pagina}&pageSize=${POR_PAGINA}${filtro}`,
+    );
     if (!respuesta || respuesta.productos.length === 0) break;
     total = respuesta.total;
     productos.push(...respuesta.productos);
