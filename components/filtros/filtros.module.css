@@ -20,18 +20,9 @@
   cursor: pointer;
 }
 
-/* En escritorio el <dialog> no se abre nunca: se muestra cerrado, en su sitio, como columna. */
-.hoja {
-  position: static;
+/* El panel vive en esta columna; en celular la columna se oculta y el panel pasa a la hoja. */
+.columna {
   display: block;
-  width: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
 }
 
 .panel {
@@ -58,10 +49,14 @@
   color: var(--color-tinta);
 }
 
-/* La x y el pie solo hacen falta en la hoja del celular. */
+/* La x y el pie solo hacen falta en la hoja del celular: fuera de ella no se ven. */
 .cerrar,
 .pie {
   display: none;
+}
+
+.hoja .cerrar {
+  display: flex;
 }
 
 .cerrar {
@@ -248,16 +243,21 @@
     display: block;
   }
 
-  .hoja {
+  .columna {
     display: none;
   }
 
+  /* Hoja: el <dialog> abierto con showModal(), pegado al borde inferior. */
   .hoja[open] {
     position: fixed;
     inset: auto 0 0;
-    display: block;
     width: 100%;
+    max-width: none;
     max-height: 85dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
     overflow-y: auto;
     border-radius: var(--radio-l) var(--radio-l) 0 0;
     background-color: var(--color-fondo-suave);
@@ -273,12 +273,8 @@
     padding-block-end: 0;
   }
 
-  .cerrar {
-    display: flex;
-  }
-
   /* El pie queda pegado al borde inferior mientras se desplaza la lista de opciones. */
-  .pie {
+  .hoja .pie {
     position: sticky;
     bottom: 0;
     display: block;

@@ -10,7 +10,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife } from "next/cache";
 import { jsonRepository } from "../json";
-import { loadCategories, loadProducts } from "../json/load";
+import { loadCategories, loadCollections, loadProducts } from "../json/load";
+import { enColeccion } from "../lineas";
 import type { Category, DataRepository, Product, ProductPage, ProductQuery } from "../types";
 import { detalleProducto, listarProductos, type ProductoApi } from "./cliente";
 import { aProducto, asignarSlugs, descripcionesGenericas, type Equivalencia } from "./mapeo";
@@ -113,7 +114,7 @@ function conDescendientes(categorias: Category[], slug: string) {
 
 async function getProducts(query: ProductQuery = {}): Promise<ProductPage> {
   const { category, collection, procedencia, limit, offset = 0, incluirOcultos = false } = query;
-  const [entradas, categorias] = await Promise.all([catalogo(), loadCategories()]);
+  const [entradas, categorias, colecciones] = await Promise.all([catalogo(), loadCategories(), loadCollections()]);
   const deCategoria = category ? conDescendientes(categorias, category) : null;
   const filtrados = entradas
     .map((entrada) => entrada.producto)
@@ -121,7 +122,8 @@ async function getProducts(query: ProductQuery = {}): Promise<ProductPage> {
       (producto) =>
         (incluirOcultos || visible(producto)) &&
         (!deCategoria || producto.categories.some((slug) => deCategoria.has(slug))) &&
-        (!collection || producto.collections.includes(collection)) &&
+        // Mismo criterio que el filtro Línea: colección de WordPress o línea de la API.
+        (!collection || enColeccion(producto, collection, colecciones)) &&
         (!procedencia || producto.procedencia === procedencia),
     );
   return {

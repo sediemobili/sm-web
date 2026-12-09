@@ -13,6 +13,7 @@ import type {
   ProductPage,
   ProductQuery,
 } from "../types";
+import { enColeccion } from "../lineas";
 import { loadCategories, loadCollections, loadPages, loadPosts, loadProcedencias, loadProducts } from "./load";
 
 // WooCommerce asigna la categoría hija y la madre, pero se incluyen las descendientes
@@ -42,13 +43,14 @@ function breadcrumbsFor(categories: Category[], category: Category): Breadcrumb[
 
 export async function getProducts(query: ProductQuery = {}): Promise<ProductPage> {
   const { category, collection, procedencia, limit, offset = 0 } = query;
-  const products = await loadProducts();
+  const [products, colecciones] = await Promise.all([loadProducts(), loadCollections()]);
   const categorySlugs = category ? withDescendants(await loadCategories(), category) : null;
 
   const filtered = products.filter(
     (product) =>
       (!categorySlugs || product.categories.some((slug) => categorySlugs.has(slug))) &&
-      (!collection || product.collections.includes(collection)) &&
+      // Mismo criterio que el filtro Línea: colección de WordPress o línea de la API.
+      (!collection || enColeccion(product, collection, colecciones)) &&
       (!procedencia || product.procedencia === procedencia),
   );
   return {

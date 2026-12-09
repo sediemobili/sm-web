@@ -6,6 +6,8 @@
 // (para construir las URL al marcar una casilla).
 
 import type { Category, Collection, DatoFiltrable, Product } from "./data";
+// Directo al módulo, no a "./data": el índice carga los repositorios, que solo corren en el servidor.
+import { lineasDe, slugDe } from "./data/lineas";
 
 export const POR_PAGINA = 24;
 
@@ -106,22 +108,6 @@ export const cuantosActivos = (filtros: Filtros) =>
 
 // Valores de cada producto ------------------------------------------------------------------
 
-// Minúsculas y sin acentos: "Sofá" y "sofa" son el mismo valor.
-const normalizar = (texto: string) =>
-  texto
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .trim();
-
-const slugDe = (texto: string) =>
-  normalizar(texto)
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-// Para unir la línea de la API ("Línea Air Duo") con la colección de WordPress ("Air Duo").
-const llave = (texto: string) => normalizar(texto).replace(/[^a-z0-9]/g, "");
-
 type Valor = { slug: string; etiqueta: string };
 
 export type Contexto = { categorias: Category[]; colecciones: Collection[] };
@@ -137,21 +123,8 @@ function categoriasRaiz(producto: Product, { categorias }: Contexto): Valor[] {
   return [...raices.values()];
 }
 
-// La línea de la API y las colecciones de WordPress son la misma idea: se unen por nombre, y si
-// existe la colección, manda su slug y su nombre.
-function lineas(producto: Product, { colecciones }: Contexto): Valor[] {
-  const nombres = [
-    ...(producto.linea ? [producto.linea.replace(/^l[ií]nea\s+/i, "")] : []),
-    ...producto.collections.map((slug) => colecciones.find((coleccion) => coleccion.slug === slug)?.name ?? slug),
-  ];
-  const valores = new Map<string, Valor>();
-  for (const nombre of nombres) {
-    const coleccion = colecciones.find((candidata) => llave(candidata.name) === llave(nombre));
-    const valor = coleccion ? { slug: coleccion.slug, etiqueta: coleccion.name } : { slug: slugDe(nombre), etiqueta: nombre.trim() };
-    if (valor.slug) valores.set(valor.slug, valor);
-  }
-  return [...valores.values()];
-}
+// Mismo criterio que las páginas de colección: ver lib/data/lineas.ts.
+const lineas = (producto: Product, { colecciones }: Contexto): Valor[] => lineasDe(producto, colecciones);
 
 const filtrable = (clave: DatoFiltrable) => (producto: Product) =>
   (producto.filtrables?.[clave] ?? [])

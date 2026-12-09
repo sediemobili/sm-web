@@ -13,7 +13,7 @@ const BASE = "/catalogo/";
 export const metadata = metadataDe({
   title: "Catálogo",
   description:
-    "Todo el mobiliario de oficina de Sedie & Mobili: sillas, escritorios, recepciones, mesas y más, con filtro por categoría, colección y origen.",
+    "Todo el mobiliario de oficina de Sedie & Mobili: sillas, escritorios, recepciones, mesas y más. Filtra por categoría, tipo de producto y línea.",
   canonical: BASE,
 });
 
