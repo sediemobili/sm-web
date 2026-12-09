@@ -48,7 +48,7 @@ async function crearContacto(lead: Lead) {
 }
 
 // La Server Action llega como POST a la página donde está el formulario: el Referer es esa página.
-async function paginaDeOrigen() {
+export async function paginaDeOrigen() {
   try {
     return (await headers()).get("referer");
   } catch {
@@ -58,7 +58,7 @@ async function paginaDeOrigen() {
 
 // Aviso a ventas ------------------------------------------------------------------
 
-const ORIGENES: Record<Exclude<Lead["origen"], "newsletter">, string> = {
+export const ORIGENES: Record<Exclude<Lead["origen"], "newsletter">, string> = {
   cotizacion: "Solicitud de cotización",
   "modal-contacto": "Formulario de contacto",
   "venta-empresarial": "Formulario de contacto (Venta empresarial)",
@@ -67,7 +67,7 @@ const ORIGENES: Record<Exclude<Lead["origen"], "newsletter">, string> = {
 };
 
 type Fila = [etiqueta: string, valor: string | null, enlace?: string];
-type Renglon = { producto: string; variante: string | null; cantidad: number; url: string | null };
+export type Renglon = { producto: string; variante: string | null; cantidad: number; url: string | null };
 
 async function enviarAviso(lead: Lead, pagina: string | null) {
   const origen = ORIGENES[lead.origen as keyof typeof ORIGENES];
@@ -103,7 +103,7 @@ async function enviarAviso(lead: Lead, pagina: string | null) {
   });
 }
 
-async function describirRenglones(renglones: NonNullable<Lead["renglones"]>): Promise<Renglon[]> {
+export async function describirRenglones(renglones: NonNullable<Lead["renglones"]>): Promise<Renglon[]> {
   return Promise.all(
     renglones.map(async ({ slug, variacionId, cantidad }) => {
       const producto = await getProductBySlug(slug).catch(() => null);
@@ -118,7 +118,7 @@ async function describirRenglones(renglones: NonNullable<Lead["renglones"]>): Pr
   );
 }
 
-const fecha = (iso: string) =>
+export const fecha = (iso: string) =>
   new Intl.DateTimeFormat("es-MX", { dateStyle: "long", timeStyle: "short", timeZone: "America/Mexico_City" }).format(
     new Date(iso),
   ) + " (hora del centro de México)";

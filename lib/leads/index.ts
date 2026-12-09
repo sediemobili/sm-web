@@ -1,8 +1,10 @@
-// Punto de entrada: LEADS_SINK elige dónde se guarda el lead.
+// Punto de entrada: LEADS_SINK elige dónde se guarda el lead. Además, cada lead se manda a
+// respond.io (lib/leads/respondio.ts), que decide qué orígenes le tocan y nunca lanza error.
 
 import { consoleSink } from "./console";
 import { dbSink } from "./db";
 import { resendSink } from "./resend";
+import { respondioSink } from "./respondio";
 import type { Lead, LeadsSink } from "./types";
 
 function selectSink(): LeadsSink {
@@ -14,6 +16,9 @@ function selectSink(): LeadsSink {
   throw new Error(`LEADS_SINK no reconocido: "${sink}". Valores válidos: console, db, resend.`);
 }
 
-export const guardarLead = (lead: Lead) => selectSink().guardarLead(lead);
+export const guardarLead = async (lead: Lead) => {
+  await selectSink().guardarLead(lead);
+  await respondioSink.guardarLead(lead);
+};
 
 export type { Lead, LeadsSink };
