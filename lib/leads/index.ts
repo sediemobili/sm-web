@@ -1,6 +1,11 @@
 // Punto de entrada: LEADS_SINK elige dónde se guarda el lead. Además, cada lead se manda a
 // respond.io (lib/leads/respondio.ts), que decide qué orígenes le tocan y nunca lanza error.
+//
+// El guardado (y el correo de Resend) va antes de responder: es lo que asegura que el lead no
+// se pierda. respond.io va con after(), cuando el usuario ya tiene su confirmación: es una
+// integración interna y nadie debe esperarla. Solo se llama desde Server Actions.
 
+import { after } from "next/server";
 import { consoleSink } from "./console";
 import { dbSink } from "./db";
 import { resendSink } from "./resend";
@@ -18,7 +23,7 @@ function selectSink(): LeadsSink {
 
 export const guardarLead = async (lead: Lead) => {
   await selectSink().guardarLead(lead);
-  await respondioSink.guardarLead(lead);
+  after(() => respondioSink.guardarLead(lead));
 };
 
 export type { Lead, LeadsSink };

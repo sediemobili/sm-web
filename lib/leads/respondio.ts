@@ -16,7 +16,7 @@ import type { Lead, LeadsSink } from "./types";
 
 const API = "https://api.respond.io/v2";
 
-// Si respond.io no contesta en este tiempo, se da por fallido: el formulario espera la llamada.
+// Si respond.io no contesta en este tiempo, se da por fallido. Corre en segundo plano (after()).
 const LIMITE_MS = 8000;
 
 // El boletín se queda solo en Resend; Mariana está oculta del sitio.
