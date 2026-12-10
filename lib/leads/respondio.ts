@@ -189,7 +189,9 @@ const CATEGORIA_POR_SLUG: Record<string, CategoriaInteres> = {
 async function camposPersonalizados(lead: Lead): Promise<Campo[]> {
   const campos: Campo[] = [];
   const tipo =
-    lead.origen === "venta-empresarial" ? "B2B" : lead.destino ? TIPO_POR_DESTINO[lead.destino as Destino] : undefined;
+    lead.origen === "venta-empresarial" || lead.origen === "cotizador-proyecto"
+      ? "B2B"
+      : lead.destino ? TIPO_POR_DESTINO[lead.destino as Destino] : undefined;
   if (tipo) campos.push({ name: "tipo_cliente", value: tipo });
 
   const categoria =

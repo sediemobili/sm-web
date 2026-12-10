@@ -185,7 +185,7 @@ export function MenuMovil({ id, abierto, colecciones, categorias, onCerrar, onCo
 
           <div className={estilos.volumen}>
             <p className={estilos.volumenTexto}>
-              ¿Compras por volumen? A partir de 10 piezas mejoramos precios y tiempos de entrega.
+              ¿Más de 3 piezas? Arma tu proyecto y te damos mejor precio.
             </p>
             <button type="button" className={estilos.boton} onClick={onCotizar}>
               Cotizar por volumen

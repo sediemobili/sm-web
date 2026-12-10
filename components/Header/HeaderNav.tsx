@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ContactoModal } from "@/components/ContactoModal/ContactoModal";
+import { useCotizador } from "@/components/Cotizador/contexto";
 import { CotizadorModal } from "@/components/Cotizador/CotizadorModal";
 import { COMERCIO, URL_CUENTA } from "@/lib/comercio";
 import { useCotizacion } from "@/lib/cotizacion";
@@ -101,6 +102,14 @@ export function HeaderNav({ colecciones, categoriasMenu, coleccionesNiveles, cat
   const abrirContacto = (origen: HTMLElement | null) => {
     retornoFoco.current = origen;
     setContacto(true);
+  };
+
+  // "Cotizar por volumen" del menú móvil abre el cotizador de proyectos; al cerrarlo, el foco
+  // vuelve a la hamburguesa.
+  const { abrir: abrirCotizador } = useCotizador();
+  const abrirCotizadorDesdeMovil = () => {
+    setMenuMovil(false);
+    abrirCotizador({ origen: botonHamburguesa.current });
   };
 
   const abrirContactoDesdeMovil = () => {
@@ -273,7 +282,7 @@ export function HeaderNav({ colecciones, categoriasMenu, coleccionesNiveles, cat
           // Si se cerró para abrir el modal de contacto, la hamburguesa está inerte y esto no hace nada.
           botonHamburguesa.current?.focus();
         }}
-        onCotizar={abrirContactoDesdeMovil}
+        onCotizar={abrirCotizadorDesdeMovil}
         onContacto={abrirContactoDesdeMovil}
       />
     </header>

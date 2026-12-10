@@ -4,7 +4,7 @@
 //
 // Token privado de Storefront (Shopify-Storefront-Private-Token): se genera en el canal headless
 // de la tienda y nunca va al navegador. Variables: SHOPIFY_STORE_DOMAIN (la misma de la
-// sincronización) y SHOPIFY_STOREFRONT_PRIVATE_TOKEN.
+// sincronización) y SHOPIFY_STOREFRONT_TOKEN (ya creada en Vercel).
 // Documentación: shopify.dev/docs/storefront-api/reference/cart/cartcreate
 
 import { normalizar } from "@/lib/buscar";
@@ -16,8 +16,8 @@ function config() {
   const dominio = process.env.SHOPIFY_STORE_DOMAIN?.trim()
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "");
-  const token = process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN?.trim();
-  if (!dominio || !token) throw new Error("Faltan SHOPIFY_STORE_DOMAIN o SHOPIFY_STOREFRONT_PRIVATE_TOKEN.");
+  const token = process.env.SHOPIFY_STOREFRONT_TOKEN?.trim();
+  if (!dominio || !token) throw new Error("Faltan SHOPIFY_STORE_DOMAIN o SHOPIFY_STOREFRONT_TOKEN.");
   return { dominio, token };
 }
 
