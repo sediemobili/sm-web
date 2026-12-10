@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Renglon } from "./types";
+import { contar } from "./volumen";
 
 const CLAVE = "sm-cotizacion";
 
@@ -19,11 +20,6 @@ type Contexto = {
   deshacer: () => void;
   vaciar: () => void;
 };
-
-// Piezas y productos distintos de un conjunto de renglones.
-export function contar(renglones: Renglon[]) {
-  return { piezas: renglones.reduce((suma, renglon) => suma + renglon.cantidad, 0), productos: renglones.length };
-}
 
 const CotizacionContexto = createContext<Contexto | null>(null);
 

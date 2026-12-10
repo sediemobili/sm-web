@@ -5,10 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ContactoModal } from "@/components/ContactoModal/ContactoModal";
+import { CotizadorModal } from "@/components/Cotizador/CotizadorModal";
+import { COMERCIO, URL_CUENTA } from "@/lib/comercio";
 import { useCotizacion } from "@/lib/cotizacion";
 import { BuscadorModal } from "./BuscadorModal";
 import estilos from "./Header.module.css";
-import { ChispaIcono, CotizacionIcono, LupaIcono } from "./iconos";
+import { CarritoIcono, ChispaIcono, CuentaIcono, LupaIcono } from "./iconos";
 import { EnlaceDestacado, MenuNiveles } from "./MenuNiveles";
 import { MenuMovil } from "./MenuMovil";
 import { TextoTecleado } from "./TextoTecleado";
@@ -150,21 +152,32 @@ export function HeaderNav({ colecciones, categoriasMenu, coleccionesNiveles, cat
             </span>
           </Link>
 
-          {/* Siempre visible para que se sepa que existe; con productos lleva el número de piezas. */}
+          {/* Cuenta de cliente de Shopify: solo con la venta en línea encendida. */}
+          {COMERCIO && URL_CUENTA ? (
+            <a href={URL_CUENTA} className={estilos.iconoAccion} aria-label="Mi cuenta">
+              <CuentaIcono />
+              <span className={estilos.tooltip} aria-hidden="true">
+                Mi cuenta
+              </span>
+            </a>
+          ) : null}
+
+          {/* Siempre visible para que se sepa que existe; con productos lleva el número de piezas.
+              Sigue en /cotizacion/, la URL de la antigua lista. */}
           <Link
             href="/cotizacion/"
-            className={estilos.cotizacion}
+            className={estilos.iconoAccion}
             aria-label={
               piezas === 0
-                ? "Mi Cotización: vacía"
-                : `Mi Cotización: ${piezas} ${piezas === 1 ? "pieza" : "piezas"} de ${distintos} ${distintos === 1 ? "producto" : "productos"}`
+                ? "Mi carrito: vacío"
+                : `Mi carrito: ${piezas} ${piezas === 1 ? "pieza" : "piezas"} de ${distintos} ${distintos === 1 ? "producto" : "productos"}`
             }
           >
-            <CotizacionIcono />
+            <CarritoIcono />
             {piezas > 0 ? <span className={estilos.contador}>{piezas}</span> : null}
             {/* Tooltip visual; el nombre accesible ya lo da aria-label. */}
             <span className={estilos.tooltip} aria-hidden="true">
-              Mi Cotización
+              Mi carrito
             </span>
           </Link>
 
@@ -234,6 +247,10 @@ export function HeaderNav({ colecciones, categoriasMenu, coleccionesNiveles, cat
           retornoFoco.current = null;
         }}
       />
+
+      {/* Cotizador de proyectos: lo abren el carrito, el banner de la home y /venta-empresarial/
+          (components/Cotizador/contexto.tsx). Va aquí porque usa el mismo índice que el buscador. */}
+      <CotizadorModal indice={indice} />
 
       <BuscadorModal
         abierto={buscador}

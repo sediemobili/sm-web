@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { getCategories, getProducts } from "@/lib/data";
 import { ListaCotizacion, type ProductoResumen } from "./ListaCotizacion";
 
-// La lista es privada de cada visitante: ni se indexa ni entra en el sitemap.
+// El carrito (antes, la lista de cotización) es privado de cada visitante: ni se indexa ni entra
+// en el sitemap. Conserva la URL /cotizacion/.
 export const metadata: Metadata = {
-  title: "Lista de cotización",
+  title: "Tu carrito",
   robots: { index: false, follow: false },
 };
 

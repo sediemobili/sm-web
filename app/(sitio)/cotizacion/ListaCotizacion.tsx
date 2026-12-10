@@ -3,12 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { Cantidad } from "@/components/Cantidad/Cantidad";
 import { INTERESES } from "@/components/ContactoModal/esquema";
+import { useCotizador } from "@/components/Cotizador/contexto";
+import { claveProducto, type LineaProducto } from "@/components/Cotizador/tipos";
 import { enviarEvento } from "@/lib/analytics";
-import { contar, useCotizacion } from "@/lib/cotizacion";
+import { COMERCIO } from "@/lib/comercio";
+import { contar, tramoVolumen, useCotizacion } from "@/lib/cotizacion";
 import { enviarCotizacion } from "./acciones";
+import { irAlCheckout } from "./checkout";
 import { estadoInicialCotizacion } from "./estado";
 import estilos from "./cotizacion.module.css";
 import { sinOptimizar } from "@/lib/imagenes";
@@ -22,14 +26,19 @@ export type ProductoResumen = {
   variaciones: { id: number; etiqueta: string }[];
 };
 
-// Con NEXT_PUBLIC_COMMERCE_ENABLED=true estos textos pasarían a carrito y pago.
-// Hoy el flag está en false y todo el flujo es de cotización.
-const COMERCIO = process.env.NEXT_PUBLIC_COMMERCE_ENABLED === "true";
-
+// El carrito (antes, la lista de cotización). Dos salidas: "Comprar", al checkout de Shopify (solo
+// con NEXT_PUBLIC_COMMERCE_ENABLED=true), y "Solicitar cotización", que pide los datos y manda
+// el lead como siempre. La regla de volumen (lib/cotizacion/volumen.ts) decide los avisos.
 export function ListaCotizacion({ productos }: { productos: ProductoResumen[] }) {
   const { renglones, quitar, cambiarCantidad, quitado, deshacer, vaciar } = useCotizacion();
+  const { abrir: abrirCotizador } = useCotizador();
   const [estado, accion, enviando] = useActionState(enviarCotizacion, estadoInicialCotizacion);
   const [listo, setListo] = useState(false);
+  // El formulario de cotización se abre al pedirlo (o si el envío anterior falló).
+  const [pidiendo, setPidiendo] = useState(false);
+  const tituloFormulario = useRef<HTMLHeadingElement>(null);
+  const [errorCompra, setErrorCompra] = useState<string | null>(null);
+  const [comprando, iniciarCompra] = useTransition();
   const router = useRouter();
 
   const porSlug = new Map(productos.map((producto) => [producto.slug, producto]));
@@ -44,11 +53,49 @@ export function ListaCotizacion({ productos }: { productos: ProductoResumen[] })
   // El resumen cuenta solo lo que se ve en la tabla (sin los productos que ya no existen).
   const { piezas, productos: distintos } = contar(filas.map(({ renglon }) => renglon));
   const nombreQuitado = quitado ? (porSlug.get(quitado.slug)?.name ?? "el producto") : null;
+  const tramo = tramoVolumen(piezas);
+  // Con 11 piezas o más no se compra en línea; con la venta apagada, nunca.
+  const puedeComprar = COMERCIO && tramo !== "solo-cotizar";
+  const formularioVisible = pidiendo || estado.estado === "error";
+
+  // El cotizador arranca con lo que trae el carrito; es una copia, el carrito no cambia.
+  const cotizarProyecto = (origen: HTMLElement) => {
+    const inicial: LineaProducto[] = filas.map(({ renglon, producto, variacion }) => ({
+      tipo: "producto",
+      clave: claveProducto(renglon.slug, renglon.variacionId),
+      slug: renglon.slug,
+      variacionId: renglon.variacionId,
+      cantidad: renglon.cantidad,
+      nombre: producto.name,
+      detalle: variacion?.etiqueta ?? producto.categoria,
+      imagen: producto.imagen?.src ?? null,
+    }));
+    abrirCotizador({ inicial, origen });
+  };
+
+  const comprar = () => {
+    setErrorCompra(null);
+    iniciarCompra(async () => {
+      const resultado = await irAlCheckout(filas.map(({ renglon }) => renglon));
+      if ("error" in resultado) {
+        setErrorCompra(resultado.error);
+        return;
+      }
+      enviarEvento("begin_checkout", { piezas, productos: distintos });
+      window.location.assign(resultado.url);
+    });
+  };
+
+  const pedirCotizacion = () => {
+    setPidiendo(true);
+    // Tras pintar el formulario, el foco va a su título para que se lea dónde se está.
+    requestAnimationFrame(() => tituloFormulario.current?.focus());
+  };
 
   // Aviso para deshacer el último producto quitado.
   const avisoDeshacer = quitado ? (
     <p className={estilos.deshacer} role="status">
-      Quitaste {nombreQuitado} de tu lista.{" "}
+      Quitaste {nombreQuitado} de tu carrito.{" "}
       <button type="button" className={estilos.quitar} onClick={deshacer}>
         Deshacer
       </button>
@@ -71,10 +118,10 @@ export function ListaCotizacion({ productos }: { productos: ProductoResumen[] })
   if (filas.length === 0) {
     return (
       <main className="sm-pagina">
-        <h1 className="sm-titulo-pagina">Tu lista de cotización</h1>
+        <h1 className="sm-titulo-pagina">Tu carrito</h1>
         {avisoDeshacer}
         <div className="sm-vacio">
-          <p>Todavía no has agregado productos a tu lista.</p>
+          <p>Todavía no has agregado productos a tu carrito.</p>
           <Link href="/catalogo/" className="sm-boton">
             Ver el catálogo
           </Link>
@@ -85,7 +132,7 @@ export function ListaCotizacion({ productos }: { productos: ProductoResumen[] })
 
   return (
     <main className="sm-pagina">
-      <h1 className="sm-titulo-pagina">Tu lista de cotización</h1>
+      <h1 className="sm-titulo-pagina">Tu carrito</h1>
 
       <p className={estilos.resumen}>
         <strong>
@@ -106,7 +153,7 @@ export function ListaCotizacion({ productos }: { productos: ProductoResumen[] })
 
       <table className={estilos.tabla}>
         <caption className={estilos.subtitulo}>
-          {filas.length} {filas.length === 1 ? "producto" : "productos"} en tu lista
+          {filas.length} {filas.length === 1 ? "producto" : "productos"} en tu carrito
         </caption>
         <thead>
           <tr>
@@ -169,10 +216,70 @@ export function ListaCotizacion({ productos }: { productos: ProductoResumen[] })
         </tbody>
       </table>
 
-      <form action={accion} className={estilos.formulario} noValidate aria-busy={enviando}>
+      {/* Regla de volumen: de 1 a 3 piezas no hay aviso. */}
+      {tramo === "solo-cotizar" && COMERCIO ? (
+        <div className={estilos.volumen} data-tramo={tramo} role="status">
+          <p className={estilos.volumenTitulo}>Con {piezas} piezas, tu pedido se arma como proyecto</p>
+          <p className={estilos.volumenTexto}>
+            En cantidades de 11 piezas o más el envío se cotiza aparte, así que la compra en línea llega hasta 10
+            piezas. Solicita tu cotización o arma tu proyecto y te respondemos en menos de 24 horas, con precio de volumen.
+          </p>
+          <button type="button" className="sm-boton" onClick={(evento) => cotizarProyecto(evento.currentTarget)}>
+            Cotizar proyecto
+          </button>
+        </div>
+      ) : tramo !== "normal" ? (
+        <div className={estilos.volumen} data-tramo={tramo} role="status">
+          <p className={estilos.volumenTitulo}>¿Compras por volumen?</p>
+          <p className={estilos.volumenTexto}>Consigue un mejor precio armando tu proyecto con nosotros.</p>
+          <button
+            type="button"
+            className="sm-boton sm-boton--secundario"
+            onClick={(evento) => cotizarProyecto(evento.currentTarget)}
+          >
+            Cotizar proyecto
+          </button>
+        </div>
+      ) : null}
+
+      <div className={estilos.acciones}>
+        {puedeComprar ? (
+          <button type="button" className="sm-boton" onClick={comprar} disabled={comprando} aria-busy={comprando}>
+            {comprando ? "Abriendo el pago…" : "Comprar"}
+          </button>
+        ) : null}
+        {!formularioVisible ? (
+          <button
+            type="button"
+            className={puedeComprar ? "sm-boton sm-boton--secundario" : "sm-boton"}
+            onClick={pedirCotizacion}
+          >
+            Solicitar cotización
+          </button>
+        ) : null}
+        <button type="button" className={estilos.quitar} onClick={vaciar}>
+          Vaciar carrito
+        </button>
+      </div>
+
+      {errorCompra ? (
+        <p className={estilos.error} role="alert">
+          {errorCompra}
+        </p>
+      ) : null}
+
+      <form
+        action={accion}
+        className={estilos.formulario}
+        noValidate
+        aria-busy={enviando}
+        hidden={!formularioVisible}
+      >
         <input type="hidden" name="renglones" value={JSON.stringify(filas.map(({ renglon }) => renglon))} />
 
-        <h2 className="sm-seccion-titulo">{COMERCIO ? "Tus datos" : "Solicita tu cotización"}</h2>
+        <h2 ref={tituloFormulario} tabIndex={-1} className={`sm-seccion-titulo ${estilos.formularioTitulo}`}>
+          Solicita tu cotización
+        </h2>
 
         <div className={estilos.campos}>
           <Campo nombre="nombre" etiqueta="Nombre *" tipo="text" error={estado.errores.nombre} requerido />
@@ -206,9 +313,6 @@ export function ListaCotizacion({ productos }: { productos: ProductoResumen[] })
         <div className={estilos.acciones}>
           <button type="submit" className="sm-boton" disabled={enviando}>
             {enviando ? "Enviando…" : "Enviar solicitud de cotización"}
-          </button>
-          <button type="button" className="sm-boton sm-boton--secundario" onClick={vaciar}>
-            Vaciar lista
           </button>
         </div>
       </form>

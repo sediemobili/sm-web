@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BotonContacto } from "@/components/ContactoModal/BotonContacto";
+import { BotonCotizador } from "@/components/Cotizador/BotonCotizador";
 import { CarruselCategorias } from "@/components/categorias/CarruselCategorias";
 import { Carrusel } from "@/components/Home/Carrusel";
 import { Hero, type Diapositiva } from "@/components/Home/Hero";
@@ -110,6 +111,22 @@ export default async function HomePage() {
           </p>
           <BotonContacto className={estilos.boton} />
         </article>
+      </section>
+
+      {/* Banner del cotizador de proyectos: la entrada de la home para compras por volumen. */}
+      <section className={estilos.seccionProyecto} aria-labelledby="cotizar-proyecto">
+        <div className={estilos.proyecto}>
+          <div className={estilos.proyectoTexto}>
+            <h2 id="cotizar-proyecto" className={estilos.proyectoTitulo}>
+              ¿Equipas una oficina completa?
+            </h2>
+            <p className={estilos.proyectoEntrada}>
+              Arma tu proyecto en minutos: elige productos del catálogo o escribe lo que necesitas, y te mandamos una
+              propuesta con precio de volumen.
+            </p>
+          </div>
+          <BotonCotizador className={estilos.boton} />
+        </div>
       </section>
 
       {/* 4. Sillería Ejecutiva */}

@@ -1,5 +1,5 @@
 /* Header del sitio: cabecera de dos filas a todo el ancho, fija sobre el contenido.
-   Fila 1: logo, buscador, cotización y contacto. Fila 2: navegación y aviso de volumen.
+   Fila 1: logo, buscador, carrito, cuenta y contacto. Fila 2: navegación y aviso de volumen.
    Dos estados (data-estado): transparente sobre el hero de la home y sólido en el resto.
    Su alto lo reservan las páginas sin hero (app/(sitio)/layout.module.css, --reserva-header). */
 .header {
@@ -37,7 +37,7 @@
   gap: var(--espacio-5);
 }
 
-/* Fila 1, marca y acciones: logo a la izquierda; cotización y contacto a la derecha. */
+/* Fila 1, marca y acciones: logo a la izquierda; carrito, cuenta y contacto a la derecha. */
 .filaPrincipal {
   justify-content: space-between;
 }
@@ -55,9 +55,9 @@
   gap: var(--espacio-5);
 }
 
-/* Si falta sitio en la fila, encoge el buscador, no la cotización ni los botones. */
+/* Si falta sitio en la fila, encoge el buscador, no el carrito ni los botones. */
 .acciones > *,
-.cotizacion > * {
+.iconoAccion > * {
   flex-shrink: 0;
 }
 
@@ -137,7 +137,7 @@
 .aviso:focus-visible,
 .contacto:focus-visible,
 .hamburguesa:focus-visible,
-.cotizacion:focus-visible,
+.iconoAccion:focus-visible,
 .logo:focus-visible,
 .buscador:focus-visible,
 .mariana:focus-visible {
@@ -168,7 +168,7 @@
   flex: 0 0 auto;
 }
 
-/* En la fila 1, a la izquierda de la cotización: parte de su ancho y, si falta sitio, encoge
+/* En la fila 1, a la izquierda del carrito: parte de su ancho y, si falta sitio, encoge
    él; el texto se recorta, así que la animación nunca cambia su ancho. */
 .acciones > .buscador {
   flex: 0 1 var(--ancho-buscador);
@@ -302,11 +302,11 @@
   }
 }
 
-/* Cotización y contacto ------------------------------------------------------ */
+/* Carrito, cuenta y contacto ------------------------------------------------------ */
 
-/* Cotización: icono en un círculo delineado, con el mismo borde que la píldora del buscador.
-   El contador va como marca pequeña sobre el borde, sin romper el círculo. */
-.cotizacion {
+/* Carrito y Mi cuenta: icono en un círculo delineado, con el mismo borde que la píldora del
+   buscador. El contador del carrito va como marca pequeña sobre el borde, sin romper el círculo. */
+.iconoAccion {
   position: relative;
   display: flex;
   width: var(--espacio-6);
@@ -322,21 +322,21 @@
     border-color var(--transicion);
 }
 
-.header[data-estado="transparente"] .cotizacion {
+.header[data-estado="transparente"] .iconoAccion {
   border-color: color-mix(in srgb, var(--color-fondo) 60%, transparent);
 }
 
-.header[data-estado="solido"] .cotizacion:hover {
+.header[data-estado="solido"] .iconoAccion:hover {
   background-color: var(--color-fondo-suave);
 }
 
-.cotizacion .contador {
+.iconoAccion .contador {
   position: absolute;
   inset-block-start: calc(var(--espacio-1) * -1);
   inset-inline-end: calc(var(--espacio-1) * -1);
 }
 
-/* Tooltip "Mi Cotización": aparece al pasar el cursor y con el foco de teclado. */
+/* Tooltip ("Mi carrito", "Mi cuenta"): aparece al pasar el cursor y con el foco de teclado. */
 .tooltip {
   position: absolute;
   inset-block-start: calc(100% + var(--espacio-2));
@@ -353,12 +353,12 @@
   transition: opacity var(--transicion);
 }
 
-.cotizacion:focus-visible .tooltip {
+.iconoAccion:focus-visible .tooltip {
   opacity: 1;
 }
 
 @media (hover: hover) {
-  .cotizacion:hover .tooltip {
+  .iconoAccion:hover .tooltip {
     opacity: 1;
   }
 }
@@ -413,7 +413,7 @@
   background-color: currentColor;
 }
 
-/* En móvil la estructura no cambia: logo, cotización y hamburguesa en una sola fila. */
+/* En móvil la estructura no cambia: logo, carrito y hamburguesa en una sola fila. */
 @media (max-width: 767px) {
   .header {
     padding-inline: var(--espacio-4);
@@ -430,22 +430,22 @@
     display: flex;
   }
 
-  /* En pantallas muy estrechas (320px) logo, cotización y hamburguesa no caben con la
+  /* En pantallas muy estrechas (320px) logo, carrito y hamburguesa no caben con la
      separación de escritorio: se acorta y, si aun así falta, encoge el logo. */
   .filaPrincipal,
   .acciones {
     gap: var(--espacio-3);
   }
 
-  /* En móvil la cotización sigue como antes: icono y número en línea, sin círculo. */
-  .cotizacion {
+  /* En móvil el carrito sigue como antes: icono y número en línea, sin círculo. */
+  .iconoAccion {
     width: auto;
     height: auto;
     gap: var(--espacio-1);
     border: 0;
   }
 
-  .cotizacion .contador {
+  .iconoAccion .contador {
     position: static;
   }
 

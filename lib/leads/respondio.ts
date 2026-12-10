@@ -35,7 +35,7 @@ const EN_COLA = 449;
 const ESPERAS_EN_COLA_MS = [5_000, 15_000, 30_000, 60_000];
 
 // El boletín se queda solo en Resend; Mariana está oculta del sitio.
-const ORIGENES_RESPONDIO = new Set<Lead["origen"]>(["cotizacion", "modal-contacto", "venta-empresarial", "whatsapp"]);
+const ORIGENES_RESPONDIO = new Set<Lead["origen"]>(["cotizacion", "cotizador-proyecto", "modal-contacto", "venta-empresarial", "whatsapp"]);
 
 export const respondioSink: LeadsSink = {
   async guardarLead(lead: Lead) {
@@ -236,6 +236,7 @@ async function nota(lead: Lead) {
       ["Qué busca", lead.categorias?.join(", ") || lead.interes],
       ["Para cuántas personas", lead.volumen],
       ["Para cuándo", lead.plazo],
+      ["Necesidades", lead.necesidades?.length ? "\n" + lead.necesidades.map((necesidad) => `- ${necesidad}`).join("\n") : null],
       ["Mensaje", lead.mensaje],
     ]).join("\n"),
   ];

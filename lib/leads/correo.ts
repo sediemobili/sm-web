@@ -27,6 +27,7 @@ export type DatosCorreo = {
 
 export const ORIGENES: Record<Exclude<Lead["origen"], "newsletter">, string> = {
   cotizacion: "Solicitud de cotización",
+  "cotizador-proyecto": "Cotizador de proyectos",
   "modal-contacto": "Formulario de contacto",
   "venta-empresarial": "Formulario de contacto (Venta empresarial)",
   whatsapp: "Botón de WhatsApp",
@@ -81,6 +82,7 @@ function contenido({ lead, renglones }: DatosCorreo) {
     // "Qué busca" no se repite aquí: ya va en la franja de arriba.
     ["Para cuántas personas", lead.volumen],
     ["Para cuándo", lead.plazo],
+    ["Necesidades", lead.necesidades?.length ? lead.necesidades.map((necesidad) => `• ${necesidad}`).join("\n") : null],
     ["Mensaje", lead.mensaje],
   ];
 

@@ -1,5 +1,5 @@
-// Iconos de línea del header (lupa, búsqueda asistida y cotización): 24×24, trazo de 2 y el color
-// del texto que los rodea.
+// Iconos de línea del header (lupa, búsqueda asistida, carrito y cuenta): 24×24, trazo de 2 y el
+// color del texto que los rodea.
 
 export function LupaIcono() {
   return (
@@ -31,14 +31,23 @@ export function ChispaIcono() {
   );
 }
 
-// Documento con lápiz: la lista de cotización.
-export function CotizacionIcono() {
+// Carrito de compra.
+export function CarritoIcono() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M13 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21H11" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M13 3l5 5h-3.5A1.5 1.5 0 0 1 13 6.5z" strokeLinejoin="round" />
-      <path d="M8 12h6M8 16h3" strokeLinecap="round" />
-      <path d="M14 21l.6-2.6 4.9-4.9a1.4 1.4 0 0 1 2 2l-4.9 4.9z" strokeLinejoin="round" />
+      <path d="M2.5 3.5h2.6l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1l1.6-6.8H6.1" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="9.5" cy="20" r="1.3" />
+      <circle cx="17.5" cy="20" r="1.3" />
+    </svg>
+  );
+}
+
+// Persona: la cuenta de cliente.
+export function CuentaIcono() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" strokeLinecap="round" />
     </svg>
   );
 }

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Cantidad } from "@/components/Cantidad/Cantidad";
 import { BotonContacto } from "@/components/ContactoModal/BotonContacto";
 import { enviarEvento } from "@/lib/analytics";
+import { COMERCIO } from "@/lib/comercio";
 import { useCotizacion } from "@/lib/cotizacion";
 import type { Product } from "@/lib/data";
 import estilos from "./Producto.module.css";
@@ -19,10 +20,14 @@ export function PanelCompra({ producto, categoria }: { producto: Product; catego
   const atributo = producto.attributes[0];
   const necesitaVariacion = producto.variations.length > 0;
 
-  // Con NEXT_PUBLIC_COMMERCE_ENABLED=true este botón pasaría a "Agregar al carrito".
+  // El botón agrega al carrito. Con la venta en línea apagada conserva su texto de cotización:
+  // desde el carrito se solicita la cotización.
   const cotizar = () => {
     if (necesitaVariacion && variacion === null) {
-      setAviso({ tipo: "falta", texto: `Elige una opción de ${atributo?.name ?? "variación"} antes de cotizar.` });
+      setAviso({
+        tipo: "falta",
+        texto: `Elige una opción de ${atributo?.name ?? "variación"} antes de ${COMERCIO ? "agregarla al carrito" : "cotizar"}.`,
+      });
       grupo.current?.querySelector("input")?.focus();
       return;
     }
@@ -38,7 +43,7 @@ export function PanelCompra({ producto, categoria }: { producto: Product; catego
     });
     setAviso({
       tipo: "exito",
-      texto: cantidad === 1 ? "Agregado a tu lista de cotización." : `${cantidad} agregados a tu lista de cotización.`,
+      texto: cantidad === 1 ? "Agregado a tu carrito." : `${cantidad} agregados a tu carrito.`,
     });
   };
 
@@ -76,7 +81,7 @@ export function PanelCompra({ producto, categoria }: { producto: Product; catego
       <div className={estilos.acciones}>
         <Cantidad valor={cantidad} de={producto.name} onCambiar={setCantidad} />
         <button type="button" className={estilos.boton} onClick={cotizar}>
-          Solicitar Cotización
+          {COMERCIO ? "Agregar al carrito" : "Solicitar Cotización"}
         </button>
         <BotonContacto className={`${estilos.boton} ${estilos.botonSecundario}`} />
       </div>

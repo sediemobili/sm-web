@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CarruselCategorias } from "@/components/categorias/CarruselCategorias";
-import { BotonContacto } from "@/components/ContactoModal/BotonContacto";
+import { BotonCotizador } from "@/components/Cotizador/BotonCotizador";
 import { getCategories } from "@/lib/data";
 import { metadataDe } from "@/lib/seo";
 import { TELEFONO, WHATSAPP } from "@/lib/sitio";
 import estilos from "./page.module.css";
 
+// Los botones de cotizar de esta página abren el cotizador de proyectos.
 const CTA = "Cuéntanos tu proyecto";
 
 type Foto = { src: string; alt: string } | null;
@@ -102,7 +103,7 @@ export default async function VentaEmpresarialPage() {
             levantamiento del espacio, selección y personalización de piezas, fabricación, entrega e instalación.
           </p>
           <div className={estilos.acciones}>
-            <BotonContacto label={CTA} origen="venta-empresarial" />
+            <BotonCotizador label={CTA} />
             <Link href="/catalogo/" className="sm-boton sm-boton--secundario">
               Explorar el catálogo
             </Link>
@@ -194,7 +195,7 @@ export default async function VentaEmpresarialPage() {
             Dinos cuántas personas, en qué ciudad y para cuándo. Te respondemos con una propuesta, no con un
             catálogo genérico.
           </p>
-          <BotonContacto label={CTA} origen="venta-empresarial" />
+          <BotonCotizador label={CTA} />
           <ul className={estilos.contacto}>
             <li>
               Teléfono: <a href={`tel:${TELEFONO.marcar}`}>{TELEFONO.visible}</a>

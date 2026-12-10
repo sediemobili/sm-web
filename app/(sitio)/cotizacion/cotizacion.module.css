@@ -1,4 +1,5 @@
-/* Lista de cotización: tabla de renglones y formulario de envío. */
+/* Carrito (antes, lista de cotización): tabla de renglones, aviso de volumen, salidas y
+   formulario de cotización. */
 
 .resumen {
   margin-block-start: var(--espacio-2);
@@ -79,15 +80,57 @@
   cursor: pointer;
 }
 
+/* Aviso de volumen ---------------------------------------------------------- */
+
+/* De 4 a 10 piezas es una invitación discreta; con 11 o más, la explicación de por qué se cotiza. */
+.volumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2) var(--espacio-4);
+  margin-block-end: var(--espacio-4);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-m);
+  background-color: var(--color-fondo-suave);
+  font-family: var(--fuente-texto);
+}
+
+.volumenTitulo {
+  flex-basis: 100%;
+  font-size: var(--texto-m);
+  font-weight: var(--peso-semibold);
+  color: var(--color-tinta);
+}
+
+.volumenTexto {
+  flex: 1 1 30ch;
+  font-size: var(--texto-s);
+  line-height: var(--interlineado-base);
+  color: var(--color-texto);
+}
+
+.volumen[data-tramo="aviso"] .volumenTitulo {
+  flex-basis: auto;
+}
+
 /* Formulario --------------------------------------------------------------- */
 
 .formulario {
   display: flex;
+  margin-block-start: var(--espacio-5);
   flex-direction: column;
   gap: var(--espacio-4);
   max-width: var(--ancho-contenido);
   font-family: var(--fuente-texto);
   font-size: var(--texto-s);
+}
+
+.formulario[hidden] {
+  display: none;
+}
+
+.formularioTitulo:focus {
+  outline: none;
 }
 
 .campos {
@@ -127,7 +170,12 @@
 .acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espacio-2);
+  align-items: center;
+  gap: var(--espacio-2) var(--espacio-4);
+}
+
+.acciones :global(.sm-boton):disabled {
+  cursor: progress;
 }
 
 .oculto {
