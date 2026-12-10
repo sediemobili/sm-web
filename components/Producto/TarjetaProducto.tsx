@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/data";
 import estilos from "./TarjetaProducto.module.css";
+import { sinOptimizar } from "@/lib/imagenes";
 
 type Props = {
   producto: Product;
@@ -40,7 +41,7 @@ export function TarjetaProducto({ producto, categoria, sizes, precio = null }: P
   return (
     <Link href={producto.path} className={estilos.tarjeta}>
       <span className={estilos.imagenZona}>
-        {imagen ? <Image src={imagen.src} alt="" fill sizes={sizes} className={estilos.imagen} /> : null}
+        {imagen ? <Image src={imagen.src} unoptimized={sinOptimizar(imagen.src)} alt="" fill sizes={sizes} className={estilos.imagen} /> : null}
         {esItaliano(producto) ? <span className={estilos.etiqueta}>Diseño italiano</span> : null}
       </span>
       <span className={estilos.cuerpo}>

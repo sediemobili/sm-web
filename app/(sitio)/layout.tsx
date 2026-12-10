@@ -1,6 +1,5 @@
 import { GoogleTagManager } from "@next/third-parties/google";
 import type { Metadata } from "next";
-import { Albert_Sans, Archivo, Raleway } from "next/font/google";
 import { Footer } from "@/components/Footer/Footer";
 import { Header } from "@/components/Header/Header";
 import { JsonLd } from "@/components/Seo/JsonLd";
@@ -13,31 +12,7 @@ import "../styles/base.css";
 import "../styles/patrones.css";
 import "../styles/interacciones.css";
 import estilos from "./layout.module.css";
-
-// Los pesos son los que usa el sitio actual; Inter, Roboto y Roboto Slab quedaron fuera.
-// next/font exige que los argumentos sean literales, así que se repiten en cada llamada.
-// Raleway va como fuente variable, sin lista de pesos: con la lista, el build de Turbopack falla
-// ("next/font/google queries have exactly one entry"); con webpack no. Google sirve los mismos
-// archivos en los dos casos (uno variable por subconjunto), así que los pesos 200-600 no cambian.
-const raleway = Raleway({
-  variable: "--font-raleway",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const albertSans = Albert_Sans({
-  variable: "--font-albert-sans",
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600"],
-  display: "swap",
-});
-
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600"],
-  display: "swap",
-});
+import { albertSans, archivo, raleway } from "../fuentes";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

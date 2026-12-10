@@ -8,6 +8,7 @@ import { normalizar, terminos } from "@/lib/buscar";
 import { ChispaIcono, LupaIcono } from "./iconos";
 import type { EnlaceMenu, ProductoIndice } from "./tipos";
 import estilos from "./BuscadorModal.module.css";
+import { sinOptimizar } from "@/lib/imagenes";
 
 const MAXIMO = 8;
 
@@ -189,7 +190,7 @@ export function BuscadorModal({ abierto, onCerrar, indice, categorias, coleccion
                     <Link href={`/product/${producto.slug}/`} className={estilos.resultado} onKeyDown={alTeclaResultado}>
                       <span className={estilos.miniatura}>
                         {producto.imagen ? (
-                          <Image src={producto.imagen} alt="" width={50} height={50} sizes="50px" className={estilos.imagen} />
+                          <Image src={producto.imagen} unoptimized={sinOptimizar(producto.imagen)} alt="" width={50} height={50} sizes="50px" className={estilos.imagen} />
                         ) : null}
                       </span>
                       <span className={estilos.textoResultado}>

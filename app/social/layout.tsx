@@ -1,35 +1,14 @@
 import { GoogleTagManager } from "@next/third-parties/google";
 import type { Metadata } from "next";
-import { Albert_Sans, Archivo, Raleway } from "next/font/google";
 import { SITE } from "@/lib/seo";
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/patrones.css";
+import { albertSans, archivo, raleway } from "../fuentes";
 
 // Layout raíz propio de /social/, la página de enlaces de las redes: sin header, mega-menú,
 // footer ni botón flotante de WhatsApp. Carga solo las fuentes, los tokens, el reset, los
 // patrones (por .sm-boton) y GTM. Navegar entre este layout y el del sitio recarga la página.
-
-// Las mismas fuentes que app/(sitio)/layout.tsx; next/font exige literales, así que se repiten.
-const raleway = Raleway({
-  variable: "--font-raleway",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const albertSans = Albert_Sans({
-  variable: "--font-albert-sans",
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600"],
-  display: "swap",
-});
-
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

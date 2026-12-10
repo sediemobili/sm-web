@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ProductImage } from "@/lib/data";
 import estilos from "./Producto.module.css";
+import { sinOptimizar } from "@/lib/imagenes";
 
 // La galería del original es una pila vertical de todas las imágenes, sin miniaturas
 // ni carrusel: cada una ocupa el ancho de la columna con 800px de alto, reservado en el CSS
@@ -16,6 +17,7 @@ export function Galeria({ imagenes, nombre }: { imagenes: ProductImage[]; nombre
         <figure key={imagen.src} className={estilos.galeriaFigura}>
           <Image
             src={imagen.src}
+            unoptimized={sinOptimizar(imagen.src)}
             alt={imagen.alt || `${nombre}, imagen ${indice + 1}`}
             width={720}
             height={800}

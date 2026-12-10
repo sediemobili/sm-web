@@ -11,6 +11,7 @@ import { contar, useCotizacion } from "@/lib/cotizacion";
 import { enviarCotizacion } from "./acciones";
 import { estadoInicialCotizacion } from "./estado";
 import estilos from "./cotizacion.module.css";
+import { sinOptimizar } from "@/lib/imagenes";
 
 export type ProductoResumen = {
   slug: string;
@@ -125,6 +126,7 @@ export function ListaCotizacion({ productos }: { productos: ProductoResumen[] })
                   {producto.imagen ? (
                     <Image
                       src={producto.imagen.src}
+                      unoptimized={sinOptimizar(producto.imagen.src)}
                       alt={producto.imagen.alt}
                       width={80}
                       height={80}
