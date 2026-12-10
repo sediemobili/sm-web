@@ -1,26 +1,26 @@
 // Implementación con Resend: avisa por correo a ventas de cada lead y manda los suscriptores del
 // newsletter a los contactos de Resend. Usa la API REST directamente, sin SDK.
 //
-// El correo nunca hace fallar el formulario: el lead se escribe primero en el log del servidor
-// (así no se pierde aunque Resend falle) y cualquier error del envío se registra y se traga.
+// El correo nunca hace fallar el formulario: si falta RESEND_API_KEY o Resend falla, el lead
+// completo se escribe en el log del servidor (así no se pierde) y el error se registra y se traga.
 
 import { headers } from "next/headers";
 import { ETIQUETAS_DESTINO, type Destino } from "@/components/ContactoModal/esquema";
 import { getProductBySlug } from "@/lib/data";
 import { SITE } from "@/lib/seo";
-import { AVISOS_LEADS } from "@/lib/sitio";
+import { AVISOS_LEADS, EMPRESA, SEGMENTO_BOLETIN } from "@/lib/sitio";
 import type { Lead, LeadsSink } from "./types";
 
 const API = "https://api.resend.com";
 
 export const resendSink: LeadsSink = {
   async guardarLead(lead: Lead) {
-    console.info("[lead]", JSON.stringify(lead));
     try {
       if (lead.origen === "newsletter") await crearContacto(lead);
       else await enviarAviso(lead, await paginaDeOrigen());
+      console.info(`[lead] ${lead.origen}: enviado a Resend`);
     } catch (error) {
-      console.error(`[lead] Resend falló (${lead.origen}); el lead queda solo en este log`, error);
+      console.error(`[lead] Resend falló (${lead.origen}); el lead queda solo en este log:`, JSON.stringify(lead), error);
     }
   },
 };
@@ -39,11 +39,10 @@ async function llamar(ruta: string, cuerpo: unknown) {
 // Newsletter: el suscriptor entra a los contactos de Resend y, si está definido, al segmento.
 async function crearContacto(lead: Lead) {
   if (!lead.email) throw new Error("Suscripción sin correo.");
-  const segmento = process.env.RESEND_SEGMENT_ID?.trim();
   await llamar("/contacts", {
     email: lead.email,
     unsubscribed: false,
-    ...(segmento ? { segments: [{ id: segmento }] } : {}),
+    ...(SEGMENTO_BOLETIN ? { segments: [{ id: SEGMENTO_BOLETIN }] } : {}),
   });
 }
 
@@ -96,8 +95,9 @@ async function enviarAviso(lead: Lead, pagina: string | null) {
     from: AVISOS_LEADS.remitente,
     to: AVISOS_LEADS.para,
     cc: AVISOS_LEADS.copia,
-    ...(lead.email ? { reply_to: lead.email } : {}),
-    subject: `${origen}: ${quien}`,
+    reply_to: lead.email || AVISOS_LEADS.responderA,
+    // Texto plano en JSON: "&" viaja tal cual, sin escapar a "&amp;".
+    subject: `${EMPRESA.nombre} · ${origen}: ${quien}`,
     html: html(origen, contacto, respuestas, renglones, envio),
     text: texto(origen, contacto, respuestas, renglones, envio),
   });

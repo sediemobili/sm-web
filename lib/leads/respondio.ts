@@ -2,8 +2,8 @@
 // personalizados y le deja una nota interna con el resto de los datos. Usa la API REST
 // directamente, sin SDK. Documentación: https://developers.respond.io/ (API v2).
 //
-// No sustituye al aviso por correo: corre además del sink de LEADS_SINK (lib/leads/index.ts),
-// en segundo plano. Nunca hace fallar el formulario: sin RESPOND_IO_TOKEN no hace nada y lo
+// No sustituye al aviso por correo: corre además de Resend (lib/leads/index.ts), en segundo
+// plano. Nunca hace fallar el formulario: sin RESPOND_IO_TOKEN no hace nada y lo
 // anota en el log, y cualquier error o falta de respuesta de respond.io se registra y se traga.
 //
 // Cada llamada deja una línea en el log con su código y el cuerpo completo de la respuesta, haya

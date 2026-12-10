@@ -80,10 +80,16 @@ export const TELEFONO = {
 // Número de WhatsApp en formato de wa.me: el mismo número, sin "+".
 export const WHATSAPP = NUMERO;
 
-// Avisos de leads por correo (LEADS_SINK=resend). El remitente sale del subdominio verificado
-// en la cuenta de Resend de Sedie. El newsletter no avisa aquí: va a los contactos de Resend.
+// Avisos de leads por correo, vía Resend. El remitente sale del subdominio verificado en la
+// cuenta de Resend de Sedie. Ventas contesta con "Responder" directo a quien llenó el formulario;
+// si no dejó correo, la respuesta va a `responderA`. El newsletter no avisa aquí.
 export const AVISOS_LEADS = {
-  remitente: "Sedie & Mobili <no-reply@mail.sediemobili.com>",
-  para: ["ventas1mx@ergocomp.com", "ventas2mx@ergocomp.com", "egarza@ergocomp.com", "eduardodlg92@gmail.com"],
-  copia: ["hola@scndal.com", "michel.l@scndal.com", "andrea.r@scndal.com", "andrea.m@scndal.com"],
+  remitente: "Sedie & Mobili <notificaciones@mail.sediemobili.com>",
+  para: ["ventas1mx@ergocomp.com", "egarza@ergocomp.com", "eduardodlg92@gmail.com", "ventas2mx@ergocomp.com"],
+  copia: ["leads@scndal.com"],
+  responderA: "hola@sediemobili.com",
 };
+
+// Boletín: el suscriptor entra a los contactos de Resend, sin aviso a ventas. Si se quiere además
+// en un segmento de Resend (antes "audiencia"), su ID va aquí; con null queda solo en contactos.
+export const SEGMENTO_BOLETIN: string | null = null;

@@ -1,5 +1,4 @@
-// Contrato de guardado de leads. Hoy hay console (desarrollo) y resend (aviso por correo);
-// el día que exista la base, se implementa db y se cambia LEADS_SINK.
+// Contrato de guardado de leads: lo cumplen resend (aviso por correo) y respondio.
 
 // Cada origen pide campos distintos (el newsletter solo email, WhatsApp solo nombre y
 // teléfono), así que todo lo que no sea origen es opcional.
