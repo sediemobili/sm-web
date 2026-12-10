@@ -11,7 +11,8 @@
 
 import { ETIQUETAS_DESTINO, type Destino } from "@/components/ContactoModal/esquema";
 import { getCategories, getProductBySlug, type Category } from "@/lib/data";
-import { describirRenglones, fecha, ORIGENES, paginaDeOrigen, type Renglon } from "./resend";
+import { fecha, internacional, ORIGENES, type Renglon } from "./correo";
+import { describirRenglones, paginaDeOrigen } from "./resend";
 import type { Lead, LeadsSink } from "./types";
 
 const API = "https://api.respond.io/v2";
@@ -134,15 +135,6 @@ function idDeContacto(texto: string) {
   } catch {
     return null;
   }
-}
-
-// Los formularios piden 10 dígitos nacionales: se les antepone la lada de México. Un número que
-// ya traiga el 52 delante se respeta; cualquier otra cosa no se puede normalizar y se descarta.
-function internacional(telefono: string | null) {
-  const digitos = telefono?.replace(/\D/g, "") ?? "";
-  if (digitos.length === 10) return `+52${digitos}`;
-  if (digitos.length === 12 && digitos.startsWith("52")) return `+${digitos}`;
-  return null;
 }
 
 // Campos personalizados ----------------------------------------------------------------

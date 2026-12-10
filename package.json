@@ -17,7 +17,8 @@
     "extract:tokens": "node scripts/extract/tokens.ts",
     "medios": "node scripts/extract/medios.ts",
     "comparar": "node scripts/comparar.ts",
-    "sync:catalogo": "node --env-file-if-exists=.env.local scripts/sync/catalogo.ts"
+    "sync:catalogo": "node --env-file-if-exists=.env.local scripts/sync/catalogo.ts",
+    "correo:vista-previa": "node scripts/correo/vista-previa.ts"
   },
   "dependencies": {
     "@next/third-parties": "^16.3.5",
