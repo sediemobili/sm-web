@@ -9,7 +9,7 @@ import { Presentacion } from "@/components/Home/Presentacion";
 import { TarjetaProducto } from "@/components/Producto/TarjetaProducto";
 import estilos from "@/components/Home/Home.module.css";
 import { getCategories, getPosts, getProducts, type Category, type Product } from "@/lib/data";
-import { ESCRITORIOS, SILLAS } from "@/lib/destacados";
+import { ESCRITORIOS, LO_MAS_PEDIDO, SILLAS } from "@/lib/destacados";
 
 // Lo que el original elige a mano y no está en los datos: el orden de las tarjetas,
 // los productos de cada carrusel y los textos de plantilla de cada sección.
@@ -59,11 +59,12 @@ async function porSlug(slugs: string[]) {
 }
 
 export default async function HomePage() {
-  const [categorias, posts, sillas, escritorios] = await Promise.all([
+  const [categorias, posts, sillas, escritorios, masPedido] = await Promise.all([
     getCategories(),
     getPosts(),
     porSlug(SILLAS),
     porSlug(ESCRITORIOS),
+    porSlug(LO_MAS_PEDIDO),
   ]);
 
   const categoriasHome = CATEGORIAS.map((slug) => categorias.find((categoria) => categoria.slug === slug)).filter(
@@ -89,6 +90,28 @@ export default async function HomePage() {
         </h2>
         <CarruselCategorias categorias={categoriasHome} automatico />
       </section>
+
+      {/* Recomendados para tu oficina: el primer carrusel de productos caía justo a la mitad de la página. Este
+          pone productos que se pueden agregar al carrito en la primera mitad. */}
+      {masPedido.length > 0 ? (
+        <section className={estilos.seccionProductos} aria-labelledby="mas-pedido">
+          <div className={estilos.encabezadoProductos}>
+            <h2 id="mas-pedido" className={estilos.tituloSeccion}>
+              Recomendados para tu oficina
+            </h2>
+            <Link href="/catalogo/" className={estilos.boton}>
+              Ver todo el catálogo
+            </Link>
+          </div>
+          <Carrusel etiqueta="recomendados para tu oficina" claseLista={estilos.listaEspaciada}>
+            {masPedido.map((producto) => (
+              <li key={producto.slug} className={estilos.productoItem}>
+                <TarjetaProducto producto={producto} categoria={nombreCategoria(producto)} sizes={TAMANO_CARRUSEL} />
+              </li>
+            ))}
+          </Carrusel>
+        </section>
+      ) : null}
 
       {/* 3. Dos banners */}
       <section className={estilos.seccionBanners} aria-label="Servicios">

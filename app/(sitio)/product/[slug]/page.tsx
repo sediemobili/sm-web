@@ -15,7 +15,7 @@ import {
   getProductsByCategory,
   type Category,
 } from "@/lib/data";
-import { ESCRITORIOS, SILLAS } from "@/lib/destacados";
+import { ESCRITORIOS, LO_MAS_PEDIDO, SILLAS } from "@/lib/destacados";
 import { migas as migasLd, producto as productoLd } from "@/lib/jsonld";
 import { descripcionProducto, metadataDe } from "@/lib/seo";
 
@@ -33,7 +33,7 @@ export async function generateStaticParams() {
       (await getProductsByCategory(categoria.slug)).slice(0, PRIMEROS_POR_CATEGORIA).map((producto) => producto.slug),
     ),
   );
-  const slugs = new Set([...SILLAS, ...ESCRITORIOS, ...primeros.flat()]);
+  const slugs = new Set([...SILLAS, ...ESCRITORIOS, ...LO_MAS_PEDIDO, ...primeros.flat()]);
   return [...slugs].map((slug) => ({ slug }));
 }
 

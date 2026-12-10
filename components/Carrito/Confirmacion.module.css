@@ -1,0 +1,103 @@
+/* Confirmación de "Agregar al carrito": panel flotante bajo el header, a la derecha en
+   escritorio y a todo el ancho en el celular. Abajo no, porque ahí está el botón de WhatsApp. */
+
+.panel {
+  position: fixed;
+  z-index: calc(var(--z-header) + 1); /* sobre el header, que va fijo */
+  inset-block-start: calc(var(--reserva-header) + var(--espacio-2));
+  inset-inline-end: var(--espacio-4);
+  display: flex;
+  width: calc(var(--espacio-8) * 6); /* 360px */
+  max-width: calc(100vw - var(--espacio-4) * 2);
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border-radius: var(--radio-m);
+  background-color: var(--color-fondo);
+  box-shadow: var(--sombra-tarjeta);
+  font-family: var(--fuente-texto);
+  color: var(--color-texto);
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  font-size: var(--texto-m);
+  font-weight: var(--peso-semibold);
+  color: var(--color-tinta);
+}
+
+.titulo:focus {
+  outline: none;
+}
+
+.palomita {
+  display: inline-flex;
+  width: var(--espacio-4);
+  height: var(--espacio-4);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radio-pill);
+  background-color: var(--color-acento);
+  font-size: var(--texto-xs);
+  color: var(--color-fondo);
+}
+
+.producto {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.foto {
+  display: flex;
+  width: calc(var(--espacio-8) + var(--espacio-1)); /* 64px, la medida de la miniatura */
+  height: calc(var(--espacio-8) + var(--espacio-1));
+  flex: 0 0 auto;
+  border-radius: var(--radio-s);
+  overflow: hidden;
+  background-color: var(--color-fondo-suave);
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.texto {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.nombre {
+  font-size: var(--texto-s);
+  font-weight: var(--peso-semibold);
+  color: var(--color-tinta);
+}
+
+.detalle {
+  font-size: var(--texto-xs);
+}
+
+.acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-2);
+}
+
+.acciones > * {
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .panel {
+    inset-block-start: calc(var(--reserva-header-movil) + var(--espacio-2));
+    inset-inline: var(--espacio-2);
+    width: auto;
+    max-width: none;
+  }
+}

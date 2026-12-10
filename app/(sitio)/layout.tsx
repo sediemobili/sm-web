@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/Footer/Footer";
 import { Header } from "@/components/Header/Header";
 import { JsonLd } from "@/components/Seo/JsonLd";
+import { ConfirmacionProvider } from "@/components/Carrito/Confirmacion";
 import { CotizadorProvider } from "@/components/Cotizador/contexto";
 import { BotonWhatsApp } from "@/components/WhatsApp/BotonWhatsApp";
 import { CotizacionProvider } from "@/lib/cotizacion";
@@ -55,15 +56,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <JsonLd datos={organizacion()} />
         <CotizacionProvider>
           <CotizadorProvider>
-            <a href="#contenido" className="sm-saltar">
-              Saltar al contenido
-            </a>
-            <Header />
-            <div id="contenido" className={estilos.contenido}>
-              {children}
-            </div>
-            <Footer />
-            <BotonWhatsApp />
+            <ConfirmacionProvider>
+              <a href="#contenido" className="sm-saltar">
+                Saltar al contenido
+              </a>
+              <Header />
+              <div id="contenido" className={estilos.contenido}>
+                {children}
+              </div>
+              <Footer />
+              <BotonWhatsApp />
+            </ConfirmacionProvider>
           </CotizadorProvider>
         </CotizacionProvider>
       </body>
